@@ -39,7 +39,7 @@ type cliApp struct {
 	runner  proc.Runner
 }
 
-// Execute runs the Recto CLI with the provided context, arguments, and I/O
+// Execute runs the Luna CLI with the provided context, arguments, and I/O
 // streams and returns a deterministic exit code per SPEC.md §6.1.
 func Execute(
 	ctx context.Context,
@@ -103,9 +103,9 @@ func (e *renderedError) Unwrap() error { return e.err }
 
 func newRootCommand(ctx context.Context, app *cliApp, stdout, stderr io.Writer) *cobra.Command {
 	rootCmd := &cobra.Command{
-		Use:           "recto",
+		Use:           "luna",
 		Short:         "LuaLaTeX power. Tectonic simplicity.",
-		Long:          "Recto is a zero-configuration LuaLaTeX build tool with isolated TinyTeX bootstrapping, auto-package resolution, and Rust-style diagnostics.",
+		Long:          "Luna is a zero-configuration LuaLaTeX build tool with isolated TinyTeX bootstrapping, auto-package resolution, and Rust-style diagnostics.",
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
@@ -138,7 +138,7 @@ func newRootCommand(ctx context.Context, app *cliApp, stdout, stderr io.Writer) 
 		},
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if app.opts.ShowVersion {
-				_, _ = fmt.Fprintf(stdout, "recto %s (commit %s, built %s, %s, tinytex %s)\n",
+				_, _ = fmt.Fprintf(stdout, "luna %s (commit %s, built %s, %s, tinytex %s)\n",
 					version, commit, date, runtime.Version(), manifest.DefaultTinyTeXVersion)
 				return nil
 			}
@@ -152,7 +152,7 @@ func newRootCommand(ctx context.Context, app *cliApp, stdout, stderr io.Writer) 
 	pf.BoolVar(&app.opts.NoColor, "no-color", false, "disable ANSI colors")
 	pf.StringVar(&app.opts.TeXRoot, "tex-root", "", "override TeX Live / TinyTeX root directory")
 	pf.BoolVar(&app.opts.UseSystemTeX, "use-system-tex", false, "force system PATH TeX Live instead of managed TinyTeX")
-	pf.StringVar(&app.opts.ConfigPath, "config", "", "explicit path to recto.toml")
+	pf.StringVar(&app.opts.ConfigPath, "config", "", "explicit path to luna.toml")
 	rootCmd.Flags().BoolVar(&app.opts.ShowVersion, "version", false, "print version and toolchain metadata")
 
 	rootCmd.AddCommand(

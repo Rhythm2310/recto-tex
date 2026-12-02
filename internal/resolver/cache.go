@@ -1,5 +1,5 @@
 // Package resolver implements Tectonic-style 3-tier missing TeX package,
-// font, and tool resolution, font index refreshes, and recto.lock syncing.
+// font, and tool resolution, font index refreshes, and luna.lock syncing.
 package resolver
 
 import (
@@ -196,7 +196,7 @@ func (c *SearchCache) Save() error {
 	}
 	data = append(data, '\n')
 
-	tmp, err := os.CreateTemp(dir, "."+filepath.Base(c.path)+".recto-tmp-*")
+	tmp, err := os.CreateTemp(dir, "."+filepath.Base(c.path)+".luna-tmp-*")
 	if err != nil {
 		return fmt.Errorf("resolver: create temp cache file: %w", err)
 	}

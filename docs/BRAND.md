@@ -1,16 +1,16 @@
 ## Phase 1: Product Identity & Branding
 
 ### 1. Core Identity
-* **Product Name:** **Recto**
-* **CLI Binary:** `recto`
-* **Etymology & Symbolism:** In fine presswork and bookmaking, the *recto* is the illuminated front-facing page of a printed leaf—the spotless finished work revealed to the reader while every draft pass and mechanical trace stays hidden behind the fold. Paired with Lua's lunar heritage (*lua* = moon), `recto` stands for clean, modern presswork powered by `lualatex`.
+* **Product Name:** **Luna**
+* **CLI Binary:** `luna`
+* **Etymology & Symbolism:** In fine presswork and bookmaking, the *luna* is the illuminated front-facing page of a printed leaf—the spotless finished work revealed to the reader while every draft pass and mechanical trace stays hidden behind the fold. Paired with Lua's lunar heritage (*lua* = moon), `luna` stands for clean, modern presswork powered by `lualatex`.
 * **Tagline:** **LuaLaTeX power. Tectonic simplicity.**
 * **Mark / Glyph:** `◗` (Half-lit lunar crescent / front-facing leaf; ASCII fallback: `>`)
 
 ### 2. Visual ASCII / ANSI Terminal Aesthetic
 
 #### Adaptive Color Palette ("Pressroom Lunar")
-All styling uses `lipgloss.AdaptiveColor` and degrades gracefully across TrueColor (24-bit), ANSI-256, ANSI-16, and plain text (`NO_COLOR`, `RECTO_NO_COLOR`, `TERM=dumb`, or non-TTY stdout/stderr).
+All styling uses `lipgloss.AdaptiveColor` and degrades gracefully across TrueColor (24-bit), ANSI-256, ANSI-16, and plain text (`NO_COLOR`, `LUNA_NO_COLOR`, `TERM=dumb`, or non-TTY stdout/stderr).
 
 | Semantic Token | Dark Terminal (Hex) | Light Terminal (Hex) | ANSI-16 Fallback | Usage |
 | :--- | :--- | :--- | :--- | :--- |
@@ -25,7 +25,7 @@ All styling uses `lipgloss.AdaptiveColor` and degrades gracefully across TrueCol
 #### Spinner & Live Progress Aesthetic
 * **TTY Mode (Interactive):** Single-line self-erasing progress bar/spinner using sleek Braille orbital frames (`⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏`, ASCII fallback `| / - \`) prefixed with the `◗` mark. Each phase updates in place without scrolling history; on completion, the transient spinner line clears cleanly and is replaced by one permanent summary line.
   ```text
-  ⠋ recto · pass 2/6 · resolving bibliography (biber) · 0.8s
+  ⠋ luna · pass 2/6 · resolving bibliography (biber) · 0.8s
   ```
   On bootstrap download:
   ```text
@@ -62,4 +62,4 @@ error[E0101]: undefined control sequence `\textblod`
 1. **Zero Noise on Success:** TeX emits thousands of lines of banner versions, box metrics, and file paths. Users want a PDF, not an archaeology log. A clean build prints exactly one line.
 2. **Surgical Precision on Failure:** Never dump raw TeX logs by default. Translate TeX's 1980s diagnostics into exact `file:line:col` source snippets with plain-English root causes and concrete next steps.
 3. **Invisible Complexity:** Bootstrapping TinyTeX, isolating `.aux`/`.fls` clutter, mirroring subdirectories, orchestrating `biber`/`bibtex`/`makeindex`, fetching missing CTAN packages, refreshing `luaotfload`'s font cache, and atomically swapping the finished PDF happen transparently.
-4. **Honest & Reproducible:** Never mutate the user's global `$PATH` or system TeX installation silently. Pin every resolved dependency in `recto.lock` so a paper built on macOS ARM64 compiles identically in Linux CI six months later.
+4. **Honest & Reproducible:** Never mutate the user's global `$PATH` or system TeX installation silently. Pin every resolved dependency in `luna.lock` so a paper built on macOS ARM64 compiles identically in Linux CI six months later.

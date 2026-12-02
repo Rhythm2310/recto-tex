@@ -117,7 +117,7 @@ func runDoctor(ctx context.Context, cmd *cobra.Command, app *cliApp, opts doctor
 	home, _ := os.UserHomeDir()
 	paths, err := config.ResolvePaths(runtime.GOOS, app.getenv, home)
 	if err != nil {
-		return manifest.WrapCode(manifest.ErrBootstrap, "resolve Recto data paths", err)
+		return manifest.WrapCode(manifest.ErrBootstrap, "resolve Luna data paths", err)
 	}
 	cfg := app.project.Config
 
@@ -276,7 +276,7 @@ func runDoctor(ctx context.Context, cmd *cobra.Command, app *cliApp, opts doctor
 	})
 
 	// Check 5: Network reachability to GitHub & CTAN mirror.
-	offline := opts.Offline || app.getenv("RECTO_OFFLINE") == "1"
+	offline := opts.Offline || app.getenv("LUNA_OFFLINE") == "1"
 	netInfo := checkDoctorNetwork(ctx, offline, cfg.Toolchain.Repository)
 	report.Network = netInfo
 	netStatus := "ok"
@@ -302,7 +302,7 @@ func runDoctor(ctx context.Context, cmd *cobra.Command, app *cliApp, opts doctor
 	})
 
 	// Check 6: Disk usage summary across TinyTeX, global cache, downloads, and project cache.
-	projCacheDir := filepath.Join(app.project.Root, ".recto", "cache")
+	projCacheDir := filepath.Join(app.project.Root, ".luna", "cache")
 	report.DiskUsage = doctorDiskInfo{
 		TinyTeXBytes:      dirDiskUsage(paths.TinyTeXDir),
 		GlobalCacheBytes:  dirDiskUsage(paths.CacheDir),
@@ -498,7 +498,7 @@ func probeHTTP(ctx context.Context, client *http.Client, url string) (bool, stri
 	if err != nil {
 		return false, err.Error()
 	}
-	req.Header.Set("User-Agent", "recto-doctor")
+	req.Header.Set("User-Agent", "luna-doctor")
 	// #nosec G704 -- probes configured CTAN repository or hardcoded GitHub releases URL.
 	resp, err := client.Do(req)
 	if err != nil {

@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{siunitx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{hyperref}
+
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\newtheorem{theorem}{Theorem}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  frame=single,
+  breaklines=true
+}
+
+\title{Tier 7: Vector TikZ Diagrams, SI Units, Theorems, and Code Listings}
+\author{Luna E2E Suite}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\section{Formal Convergence Theorem}
+\begin{theorem}[Fixed-Point Termination]\label{thm:fixedpoint}
+Let $D_k \in \{0,1\}^{256}$ denote the SHA-256 auxiliary digest at pass $k \ge 1$.
+If $D_{k+1} = D_k$, compilation terminates cleanly without entering an oscillation cycle.
+\end{theorem}
+\begin{proof}
+Because auxiliary outputs are finite and deterministic under isolated environment variables,
+equality $D_{k+1} = D_k$ implies subsequent passes are idempotent:
+\[
+  \operatorname*{argmin}_{k \ge 1} \bigl\{\, k : D_{k+1} = D_k \,\bigr\} \le K_{\max}.
+\]
+\end{proof}
+
+\section{Vector Pipeline Diagram}
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=1.4cm,
+    box/.style={draw, rounded corners, minimum width=2.4cm, minimum height=0.8cm, align=center},
+    arrow/.style={-{Stealth[length=2.5mm]}, thick}
+  ]
+    \node[box] (src) {Source\\\texttt{main.tex}};
+    \node[box, right=of src] (eng) {LuaLaTeX\\Engine};
+    \node[box, right=of eng] (res) {CTAN / Font\\Resolver};
+    \node[box, below=1.0cm of eng] (out) {Clean Output\\\texttt{main.pdf}};
+
+    \draw[arrow] (src) -- (eng);
+    \draw[arrow] (eng) -- node[above, font=\scriptsize]{missing} (res);
+    \draw[arrow] (res.south) |- (eng.east);
+    \draw[arrow] (eng) -- node[right, font=\scriptsize]{converged} (out);
+  \end{tikzpicture}
+  \caption{Luna compilation and auto-resolution flow (see Theorem~\ref{thm:fixedpoint}).}
+  \label{fig:flow}
+\end{figure}
+
+\section{Measured Quantities and Code}
+Typical bootstrap throughput achieves \qty{42.5}{\mebi\byte\per\second} with
+debounce latencies around \qty{150}{\milli\second}, summarized in Table~\ref{tab:metrics}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Subsystem Latency Budget}
+  \label{tab:metrics}
+  \begin{tabular}{llr}
+    \toprule
+    Component & Operation & Budget \\
+    \midrule
+    Watcher & Debounce coalesce & \qty{150}{\milli\second} \\
+    Process & Child tree kill & \qty{500}{\milli\second} \\
+    Parser & Log FSM scan & \qty{4}{\milli\second} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{lstlisting}[caption={Deterministic Workspace Key}]
+hash := sha256.Sum256([]byte(entryAbsPath))
+cacheDir := filepath.Join(projectRoot, ".luna", "cache", hex.EncodeToString(hash[:8]))
+\end{lstlisting}
+
+\end{document}

@@ -39,7 +39,7 @@ func TestDoctorCommandJSONAndFix(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(staleStaging, "partial.bin"), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	localCache := filepath.Join(projDir, ".recto", "cache", "projhash")
+	localCache := filepath.Join(projDir, ".luna", "cache", "projhash")
 	if err := os.MkdirAll(localCache, 0o750); err != nil {
 		t.Fatal(err)
 	}
@@ -145,10 +145,10 @@ func TestCleanCommandDryRunDefaultAllAndPurge(t *testing.T) {
 	}
 	defer func() { _ = os.Chdir(origWD) }()
 
-	rectoHome := filepath.Join(t.TempDir(), "recto-home")
+	lunaHome := filepath.Join(t.TempDir(), "luna-home")
 	envFn := func(k string) string {
-		if k == "RECTO_HOME" {
-			return rectoHome
+		if k == "LUNA_HOME" {
+			return lunaHome
 		}
 		return ""
 	}
@@ -157,7 +157,7 @@ func TestCleanCommandDryRunDefaultAllAndPurge(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	projCache := filepath.Join(projDir, ".recto", "cache", "h123")
+	projCache := filepath.Join(projDir, ".luna", "cache", "h123")
 	if err := os.MkdirAll(projCache, 0o750); err != nil {
 		t.Fatal(err)
 	}
@@ -185,7 +185,7 @@ func TestCleanCommandDryRunDefaultAllAndPurge(t *testing.T) {
 	if err := os.MkdirAll(paths.TinyTeXDir, 0o750); err != nil {
 		t.Fatal(err)
 	}
-	tinyMarker := filepath.Join(paths.TinyTeXDir, ".recto-ready")
+	tinyMarker := filepath.Join(paths.TinyTeXDir, ".luna-ready")
 	if err := os.WriteFile(tinyMarker, []byte("ok"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -199,18 +199,18 @@ func TestCleanCommandDryRunDefaultAllAndPurge(t *testing.T) {
 	if _, err := os.Stat(projCacheFile); err != nil {
 		t.Fatalf("expected dry-run to preserve %q: %v", projCacheFile, err)
 	}
-	if !strings.Contains(stdout.String(), filepath.Join(".recto", "cache")) {
+	if !strings.Contains(stdout.String(), filepath.Join(".luna", "cache")) {
 		t.Fatalf("expected dry-run output to mention project cache, got %q", stdout.String())
 	}
 
-	// 2. Default clean removes <project-root>/.recto/cache/ only.
+	// 2. Default clean removes <project-root>/.luna/cache/ only.
 	stdout.Reset()
 	stderr.Reset()
 	code = Execute(context.Background(), []string{"clean", "--no-color"}, envFn, strings.NewReader(""), &stdout, &stderr)
 	if code != manifest.ExitCodeOK {
 		t.Fatalf("clean exit = %d, want 0 (stderr=%s)", code, stderr.String())
 	}
-	if _, err := os.Stat(filepath.Join(projDir, ".recto", "cache")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(projDir, ".luna", "cache")); !os.IsNotExist(err) {
 		t.Fatalf("expected project cache to be deleted, err=%v", err)
 	}
 	if _, err := os.Stat(pkgIdx); err != nil {

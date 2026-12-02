@@ -1,10 +1,10 @@
-# Recto — Production Engineering Specification (`SPEC.md`)
+# Luna — Production Engineering Specification (`SPEC.md`)
 
 **Version:** 1.0.0-spec  
 **Status:** Definitive Architectural Blueprint  
 **Target Language:** Go 1.23+ (`go 1.24` module baseline; CI verified on Go 1.24 & Go 1.26)  
 **Module Path:** `github.com/Rhythm2310/recto-tex`  
-**Binary Name:** `recto`  
+**Binary Name:** `luna`  
 **Build Constraint:** Pure Go, `CGO_ENABLED=0` across all supported OS/Arch targets.
 
 ---
@@ -12,14 +12,14 @@
 ## 1. System Architecture & Package Layout
 
 ### 1.1 Dependency Budget Policy
-Recto follows a **Go standard library first** philosophy. External dependencies are strictly capped to battle-tested, pure-Go libraries where reimplementation would degrade reliability or cross-platform correctness:
+Luna follows a **Go standard library first** philosophy. External dependencies are strictly capped to battle-tested, pure-Go libraries where reimplementation would degrade reliability or cross-platform correctness:
 
 | Dependency | Justification |
 | :--- | :--- |
 | `github.com/spf13/cobra` | POSIX/GNU subcommands, persistent flags, shell completion generation. |
 | `github.com/charmbracelet/lipgloss` | Adaptive terminal colors, clean `NO_COLOR`/non-TTY degradation, diagnostic boxes. |
 | `github.com/fsnotify/fsnotify` | Cross-platform native file watching (`inotify`, `kqueue`, `ReadDirectoryChangesW`). |
-| `github.com/BurntSushi/toml` | Strict, spec-compliant TOML v1.0 decoding/encoding for `recto.toml` and `recto.lock`. |
+| `github.com/BurntSushi/toml` | Strict, spec-compliant TOML v1.0 decoding/encoding for `luna.toml` and `luna.lock`. |
 | `github.com/ulikunitz/xz` | Pure-Go `.tar.xz` decompression for TinyTeX Unix releases without CGO or external `xz` binary. |
 | `golang.org/x/sys` | Unix `Setpgid` process groups & Windows Job Objects (`AssignProcessToJobObject`). |
 | `golang.org/x/term` | TTY detection and terminal column width queries for diagnostic line wrapping. |
@@ -29,7 +29,7 @@ All HTTP streaming, SHA-256 hashing, `.tar`/`.gz`/`.zip` handling, structured lo
 ### 1.2 Directory Tree
 
 ```text
-recto/
+luna/
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml                     # Lint, race-checked unit & mock integration matrix
@@ -41,15 +41,15 @@ recto/
 ├── go.mod
 ├── go.sum
 ├── cmd/
-│   └── recto/
+│   └── luna/
 │       ├── main.go                    # Entrypoint, signal context, exit-code mapping
 │       ├── root.go                    # Root cobra command, global flags, UI/logger wiring
-│       ├── build.go                   # `recto build`
-│       ├── watch.go                   # `recto watch`
-│       ├── init.go                    # `recto init`
-│       ├── doctor.go                  # `recto doctor`
-│       ├── clean.go                   # `recto clean`
-│       └── pkg.go                     # `recto pkg [install|remove|list|search|sync|update]`
+│       ├── build.go                   # `luna build`
+│       ├── watch.go                   # `luna watch`
+│       ├── init.go                    # `luna init`
+│       ├── doctor.go                  # `luna doctor`
+│       ├── clean.go                   # `luna clean`
+│       └── pkg.go                     # `luna pkg [install|remove|list|search|sync|update]`
 ├── internal/
 │   ├── bootstrap/
 │   │   ├── bootstrap.go               # Toolchain discovery, managed install orchestration
@@ -62,8 +62,8 @@ recto/
 │   │   └── init_tlmgr.go              # Post-install tlmgr options, core LuaLaTeX pkgs, font DB init
 │   ├── config/
 │   │   ├── paths.go                   # XDG / macOS / Windows data & cache dir resolution
-│   │   ├── project.go                 # Project root discovery, recto.toml loading & validation
-│   │   └── lockfile.go                # recto.lock reader/writer & reconciliation helpers
+│   │   ├── project.go                 # Project root discovery, luna.toml loading & validation
+│   │   └── lockfile.go                # luna.lock reader/writer & reconciliation helpers
 │   ├── engine/
 │   │   ├── engine.go                  # Multi-pass compilation loop & convergence controller
 │   │   ├── workspace.go               # Deterministic cache hashing, subdir skeleton mirroring, atomic PDF promote
@@ -91,7 +91,7 @@ recto/
 │   │   ├── proc_unix.go               # Setpgid + SIGTERM -> WaitDelay -> SIGKILL process-group cleanup
 │   │   └── proc_windows.go            # Job Object (KILL_ON_JOB_CLOSE) + taskkill /T /F fallback
 │   ├── scaffold/
-│   │   ├── scaffold.go                # `recto init` generator
+│   │   ├── scaffold.go                # `luna init` generator
 │   │   └── templates/                 # Embedded templates (article, report, thesis, beamer, vscode, gitignore)
 │   └── ui/
 │       ├── theme.go                   # Adaptive lipgloss styles & NO_COLOR/ASCII fallbacks
@@ -104,7 +104,7 @@ recto/
 │   │   ├── parser.go                  # Pass C: Finite-state machine log parser
 │   │   └── types.go                   # Public Diagnostic, Severity, Span, ParseResult structs
 │   └── manifest/
-│       └── types.go                   # Public ProjectConfig (recto.toml) & Lockfile (recto.lock) schemas
+│       └── types.go                   # Public ProjectConfig (luna.toml) & Lockfile (luna.lock) schemas
 └── testdata/
     ├── logs/                          # Real-world broken LuaLaTeX/biber/fontspec .log fixtures
     ├── projects/                      # Minimal & multi-file .tex fixture projects
@@ -115,14 +115,14 @@ recto/
 
 ```text
                         ┌──────────────────────────┐
-                        │   CLI (`cmd/recto`)      │
+                        │   CLI (`cmd/luna`)      │
                         │ build | watch | init ... │
                         └────────────┬─────────────┘
                                      │ context.Context (SIGINT/SIGTERM)
                                      ▼
                     ┌────────────────────────────────┐
                     │   Config & Lockfile Loader     │
-                    │  recto.toml  +  recto.lock     │
+                    │  luna.toml  +  luna.lock     │
                     └────────────────┬───────────────┘
                                      ▼
                     ┌────────────────────────────────┐
@@ -134,7 +134,7 @@ recto/
         ┌────────────────────────────────────────────────────────┐
         │             Smart Multi-Pass Engine (`engine`)         │
         │                                                        │
-        │  1. Hash project path -> .recto/cache/<hash>/          │
+        │  1. Hash project path -> .luna/cache/<hash>/          │
         │  2. Mirror subdir skeleton into cache dir              │
         │  3. Sync locked packages if --frozen / cold cache      │
         │                                                        │
@@ -150,7 +150,7 @@ recto/
         │     │       │                            ▼       │     │
         │     │       │               Auto-Resolver        │     │
         │     │       │            (`tlmgr` + `luaotfload`)│     │
-        │     │       │               Update recto.lock    │     │
+        │     │       │               Update luna.lock    │     │
         │     │       │               Retry Pass ──────────┘     │
         │     │       │                                          │
         │     │       ├─ Fatal TeX/Lua Error? ──► Render Card    │
@@ -232,27 +232,27 @@ The bootstrapper resolves target host triples deterministically from `runtime.GO
 | `windows` | `arm64` | n/a | `TinyTeX-<ver>.zip` (runs via Windows Prism x64 emulation) | `TinyTeX-1-<ver>.zip` | `windows` |
 
 * **Musl Detection (Linux only):** Inspect `/lib/ld-musl-*.so.1` existence and/or read `/proc/self/exe` ELF `PT_INTERP` header (or `/etc/alpine-release` as secondary hint) without spawning `ldd`.
-* **Windows Archive Policy:** Recto strictly prefers pure-Go `.zip` extraction (`TinyTeX-<ver>.zip`) over executing `.exe` self-extracting archives so zero untrusted third-party installers are executed during bootstrap.
-* **Dynamic `bin/` Discovery:** Rather than hardcoding a single platform directory name forever, after extraction Recto scans `<tinytex-root>/bin/*/` for `lualatex` / `lualatex.exe` and `tlmgr` / `tlmgr.bat`, caching the discovered `BinDir` in `<data-dir>/toolchain.json`.
+* **Windows Archive Policy:** Luna strictly prefers pure-Go `.zip` extraction (`TinyTeX-<ver>.zip`) over executing `.exe` self-extracting archives so zero untrusted third-party installers are executed during bootstrap.
+* **Dynamic `bin/` Discovery:** Rather than hardcoding a single platform directory name forever, after extraction Luna scans `<tinytex-root>/bin/*/` for `lualatex` / `lualatex.exe` and `tlmgr` / `tlmgr.bat`, caching the discovered `BinDir` in `<data-dir>/toolchain.json`.
 
 ### 2.2 Isolated Installation Paths & Existing TeX Detection
-Recto **never modifies system `$PATH`**, **never runs `tlmgr path add`**, and **never writes to global TeX trees** unless explicitly configured.
+Luna **never modifies system `$PATH`**, **never runs `tlmgr path add`**, and **never writes to global TeX trees** unless explicitly configured.
 
 | OS | Default Data Root (`DataDir`) | Managed TinyTeX Root | Isolated Font/Format Var (`TEXMFVAR`) |
 | :--- | :--- | :--- | :--- |
-| Linux | `$XDG_DATA_HOME/recto` (default `~/.local/share/recto`) | `<DataDir>/tinytex` | `<DataDir>/texmf-var` |
-| macOS | `~/Library/Application Support/recto` | `<DataDir>/tinytex` | `<DataDir>/texmf-var` |
-| Windows | `%LOCALAPPDATA%\recto` | `<DataDir>\tinytex` | `<DataDir>\texmf-var` |
+| Linux | `$XDG_DATA_HOME/luna` (default `~/.local/share/luna`) | `<DataDir>/tinytex` | `<DataDir>/texmf-var` |
+| macOS | `~/Library/Application Support/luna` | `<DataDir>/tinytex` | `<DataDir>/texmf-var` |
+| Windows | `%LOCALAPPDATA%\luna` | `<DataDir>\tinytex` | `<DataDir>\texmf-var` |
 
-#### Toolchain Resolution Precedence (`[toolchain]` in `recto.toml` or CLI flags)
-1. **Explicit Override (`RECTO_TEX_ROOT` env var or `--tex-root <dir>`):** Uses the specified TeX Live/TinyTeX root directly.
-2. **Managed Mode (Default: `mode = "managed"`):** Uses `<DataDir>/tinytex`. If absent or incomplete (missing sentinel `<DataDir>/tinytex/.recto-ready`), automatically bootstraps TinyTeX on first run.
+#### Toolchain Resolution Precedence (`[toolchain]` in `luna.toml` or CLI flags)
+1. **Explicit Override (`LUNA_TEX_ROOT` env var or `--tex-root <dir>`):** Uses the specified TeX Live/TinyTeX root directly.
+2. **Managed Mode (Default: `mode = "managed"`):** Uses `<DataDir>/tinytex`. If absent or incomplete (missing sentinel `<DataDir>/tinytex/.luna-ready`), automatically bootstraps TinyTeX on first run.
 3. **Auto Mode (`mode = "auto"`):** Checks managed TinyTeX first; if absent, checks existing user-writable TinyTeX (`~/.TinyTeX`, `~/Library/TinyTeX`, `%APPDATA%\TinyTeX`), then checks `lualatex` on `$PATH`. If a read-only system TeX Live (e.g., `/usr/local/texlive` or distro apt package) is selected, auto-package installation is marked `ReadOnly = true` and emits clear guidance instead of failing with opaque permission errors.
 4. **System Mode (`mode = "system"` / `--use-system-tex`):** Strictly uses `lualatex` found on `$PATH`; never downloads TinyTeX.
 
 ### 2.3 Streaming Download, Verification & Atomic Extraction
-1. **Concurrency Lock:** Acquire exclusive OS file lock `<DataDir>/bootstrap.lock` before checking or mutating `<DataDir>/tinytex`. If another `recto` process holds the lock, display `Waiting for concurrent TinyTeX installation...` and poll with context cancellation until released.
-2. **Release Resolution:** Default pinned monthly release version (e.g., `v2026.12`) embedded in `internal/bootstrap/manifest.go` with verified SHA-256 digests for every supported platform asset. Overridable via `--tinytex-version` or `RECTO_TINYTEX_MIRROR` (which fetches GitHub Releases API `https://api.github.com/repos/rstudio/tinytex-releases/releases/tags/<tag>` and reads asset `digest: "sha256:..."`).
+1. **Concurrency Lock:** Acquire exclusive OS file lock `<DataDir>/bootstrap.lock` before checking or mutating `<DataDir>/tinytex`. If another `luna` process holds the lock, display `Waiting for concurrent TinyTeX installation...` and poll with context cancellation until released.
+2. **Release Resolution:** Default pinned monthly release version (e.g., `v2026.12`) embedded in `internal/bootstrap/manifest.go` with verified SHA-256 digests for every supported platform asset. Overridable via `--tinytex-version` or `LUNA_TINYTEX_MIRROR` (which fetches GitHub Releases API `https://api.github.com/repos/rstudio/tinytex-releases/releases/tags/<tag>` and reads asset `digest: "sha256:..."`).
 3. **Resilient Streaming HTTP Download:**
    * Custom `http.Client` enforcing TLS 1.2+, connect timeout 15s, response header timeout 30s, idle timeout 60s, and no global timeout that would abort slow links (canceled exclusively via `ctx`).
    * Up to 4 retry attempts with exponential backoff + jitter (`1s, 2s, 4s, 8s`) on HTTP 429, 5xx, or transient stream EOF, using `Range` headers to resume partial downloads to `<DataDir>/downloads/<asset>.part`.
@@ -264,10 +264,10 @@ Recto **never modifies system `$PATH`**, **never runs `tlmgr path add`**, and **
    * **Symlink Containment:** Every `tar.TypeSymlink` / `tar.TypeLink` target is resolved against its parent directory and verified to remain strictly inside `stagingDir`.
    * **Root Normalization:** Strips leading `.TinyTeX/` or `TinyTeX/` wrapper directory inside the archive so `<stagingDir>/bin/` and `<stagingDir>/texmf-dist/` land at predictable paths.
    * **Permissions:** Preserves executable bits (`0755` / `0644` masked safely, stripping setuid/setgid bits).
-   * **Atomic Commit:** Extracts completely into `<DataDir>/tinytex.staging-<random>`, writes readiness marker `.recto-ready` (JSON recording version, timestamp, platform, `BinDir`), then atomically swaps via `os.Rename` into `<DataDir>/tinytex`. On any failure or `SIGINT`, cleans up `tinytex.staging-*`.
+   * **Atomic Commit:** Extracts completely into `<DataDir>/tinytex.staging-<random>`, writes readiness marker `.luna-ready` (JSON recording version, timestamp, platform, `BinDir`), then atomically swaps via `os.Rename` into `<DataDir>/tinytex`. On any failure or `SIGINT`, cleans up `tinytex.staging-*`.
 
 ### 2.4 Initial `tlmgr` Pinning & LuaLaTeX Provisioning (`init_tlmgr.go`)
-Immediately after extraction (before writing `.recto-ready`):
+Immediately after extraction (before writing `.luna-ready`):
 1. Run `tlmgr option docfiles 0`, `tlmgr option srcfiles 0`, `tlmgr option autobackup 0` to keep disk usage minimal and installs fast.
 2. Probe configured CTAN repository reachability. If the upstream TeX Live release year has rolled past the pinned TinyTeX year (the annual TeX Live spring freeze mismatch), detect `tlmgr: Remote repository is newer than local` and automatically advise/switch to the matching `ftp.math.utah.edu/pub/tex/historic/systems/texlive/<year>/tlnet-final` archive URL or run `tlmgr update --self` when compatible.
 3. Ensure core LuaLaTeX typesetting baseline is present via one batched call:
@@ -280,15 +280,15 @@ Immediately after extraction (before writing `.recto-ready`):
 ## 3. Smart Deterministic Multi-Pass Engine (`internal/engine`)
 
 ### 3.1 Clean Workspace & Isolation Guarantee (`workspace.go`)
-Recto guarantees that the user's project directory stays completely free of TeX build detritus (`.aux`, `.log`, `.fls`, `.toc`, `.lof`, `.lot`, `.out`, `.bbl`, `.bcf`, `.blg`, `.run.xml`, `.idx`, `.ilg`, `.ind`, `.nav`, `.snm`, `.vrb`, `.xdv`).
+Luna guarantees that the user's project directory stays completely free of TeX build detritus (`.aux`, `.log`, `.fls`, `.toc`, `.lof`, `.lot`, `.out`, `.bbl`, `.bcf`, `.blg`, `.run.xml`, `.idx`, `.ilg`, `.ind`, `.nav`, `.snm`, `.vrb`, `.xdv`).
 
 * **Project Hash Derivation:**  
   `projectHash = hex(SHA256(filepath.Clean(absEntryTexPath)))[:16]`
 * **Isolated Cache Directory:**  
-  Default: `<project-root>/.recto/cache/<projectHash>/`  
-  Override: `--cache-dir <dir>` or `RECTO_CACHE_DIR` (used automatically if `<project-root>` is read-only).
+  Default: `<project-root>/.luna/cache/<projectHash>/`  
+  Override: `--cache-dir <dir>` or `LUNA_CACHE_DIR` (used automatically if `<project-root>` is read-only).
 * **Subdirectory Skeleton Mirroring (Critical LuaLaTeX Fix):**  
-  Before pass 1, walk `<project-root>` and create matching empty subdirectories inside `<cache-dir>` (skipping `.recto`, `.git`, `.hg`, `.svn`, `node_modules`, and any symlinks escaping `<project-root>`). This prevents TeX's notorious `I can't write on file 'chapters/intro.aux'` failure when `\include{subdir/file}` is used with `-output-directory`.
+  Before pass 1, walk `<project-root>` and create matching empty subdirectories inside `<cache-dir>` (skipping `.luna`, `.git`, `.hg`, `.svn`, `node_modules`, and any symlinks escaping `<project-root>`). This prevents TeX's notorious `I can't write on file 'chapters/intro.aux'` failure when `\include{subdir/file}` is used with `-output-directory`.
 * **LuaLaTeX Invocation Contract (`runner.go`):**
   * **Working Directory (`cmd.Dir`):** `<project-root>` (ensures relative `\includegraphics`, `\input`, `\addbibresource`, and Lua `dofile` work identically to native invocation).
   * **Arguments:**
@@ -313,16 +313,16 @@ Recto guarantees that the user's project directory stays completely free of TeX 
     * `BIBINPUTS=<project-root>//<sep><abs-cache-dir><sep>`
     * `BSTINPUTS=<project-root>//<sep><abs-cache-dir><sep>`
     * `LUAINPUTS=<project-root>//<sep><abs-cache-dir><sep>`
-    * `OSFONTDIR`: appended with project-configured `[fonts].dirs` (e.g., `./fonts`) if specified in `recto.toml`.
+    * `OSFONTDIR`: appended with project-configured `[fonts].dirs` (e.g., `./fonts`) if specified in `luna.toml`.
 * **Atomic Artifact Promotion:**
   * Only after full convergence succeeds:
-    1. Copy `<cache-dir>/<jobname>.pdf` to `<target-dir>/.<jobname>.pdf.recto-tmp-<pid>`, `fsync`, close, and `os.Rename` to `<target-dir>/<jobname>.pdf`. (Prevents PDF previewers in VS Code/Skim/Zathura from reading truncated PDFs.)
+    1. Copy `<cache-dir>/<jobname>.pdf` to `<target-dir>/.<jobname>.pdf.luna-tmp-<pid>`, `fsync`, close, and `os.Rename` to `<target-dir>/<jobname>.pdf`. (Prevents PDF previewers in VS Code/Skim/Zathura from reading truncated PDFs.)
     2. If `--synctex` is enabled (default `true` in `watch` and configurable in `build`), atomically promote `<jobname>.synctex.gz` alongside the PDF.
     3. If `--keep-logs` is enabled, atomically copy `<jobname>.log` to `<target-dir>/<jobname>.log`.
   * Extract final page count from the parsed `.log` (`Output written on ... (<N> pages, ... bytes)`).
 
 ### 3.2 SHA-256 Content-Addressable State Tracking (`state.go`)
-After each `lualatex` pass `k`, Recto computes a deterministic **State Snapshot**:
+After each `lualatex` pass `k`, Luna computes a deterministic **State Snapshot**:
 
 1. **Tracked File Discovery:**
    * Inspect `<cache-dir>/<jobname>.fls` for all `OUTPUT <path>` entries matching auxiliary state extensions: `.aux`, `.toc`, `.lof`, `.lot`, `.out`, `.bbl`, `.bcf`, `.idx`, `.ind`, `.glo`, `.gls`, `.acn`, `.acr`, `.nav`, `.snm`, `.vrb`, `.lol`.
@@ -350,7 +350,7 @@ If any auxiliary tool runs and succeeds, the engine marks `auxToolRan = true` (f
 
 ### 3.4 Infinite-Loop & Oscillation Protection
 * **Hard Pass Ceiling:** Default `max_passes = 6` (configurable via `--max-passes`, range `1..15`). Package-resolution retries do **not** increment the convergence pass counter; they have an independent ceiling (`max_resolve_attempts = 20`).
-* **Cycle Detection:** Store `seenDigests map[string]int` mapping `H_k -> passNumber`. If `H_k` matches `H_j` where `j < k - 1` (e.g., `H_3 == H_1` while `H_2 != H_1`), Recto immediately halts with exit code `4` and emits diagnostic **`E0402: Auxiliary state oscillation detected`**:
+* **Cycle Detection:** Store `seenDigests map[string]int` mapping `H_k -> passNumber`. If `H_k` matches `H_j` where `j < k - 1` (e.g., `H_3 == H_1` while `H_2 != H_1`), Luna immediately halts with exit code `4` and emits diagnostic **`E0402: Auxiliary state oscillation detected`**:
   * Diffs the per-file hash maps between pass `k-1` and pass `k` to name the exact oscillating file(s) (e.g., `main.aux`, `main.toc`).
   * Suggests common root causes (e.g., `varioref` page-boundary flip-flop, unstable `longtable` column widths, or Lua code emitting non-deterministic output).
 * **Pass Cap Exceeded:** If pass `max_passes` completes without `H_k == H_{k-1}`, halts with exit code `4` and diagnostic **`E0401: Document did not converge after N passes`**, listing which tracked files changed on the final pass.
@@ -401,14 +401,14 @@ The resolver inspects both the real-time stdout stream (for early abort if neede
 * **Font Cache Trigger:** A package is flagged as font-bearing if either:
   * Triggered by a `Font` diagnostic, OR
   * `tlmgr info --list --only-installed <pkg>` (or the matched search path) contains `fonts/opentype/`, `fonts/truetype/`, or `fonts/type1/`.
-  * When flagged, Recto immediately executes `luaotfload-tool --update --quiet` before retrying `lualatex`.
+  * When flagged, Luna immediately executes `luaotfload-tool --update --quiet` before retrying `lualatex`.
 * **Offline & Frozen Guards:**
-  * `--offline` or `RECTO_OFFLINE=1`: Never invokes `tlmgr search --global` or `tlmgr install`. Emits `E0301: Missing package in offline mode` with the exact package name (if known from Tier 1/2) and command to resolve later.
-  * `--frozen`: Fails if a required package is absent from `recto.lock` (`E0303: Lockfile out of sync`).
+  * `--offline` or `LUNA_OFFLINE=1`: Never invokes `tlmgr search --global` or `tlmgr install`. Emits `E0301: Missing package in offline mode` with the exact package name (if known from Tier 1/2) and command to resolve later.
+  * `--frozen`: Fails if a required package is absent from `luna.lock` (`E0303: Lockfile out of sync`).
 
-### 4.4 Reproducible Manifest (`recto.toml`) & Lockfile (`recto.lock`)
+### 4.4 Reproducible Manifest (`luna.toml`) & Lockfile (`luna.lock`)
 
-#### `recto.toml` Schema (Human-Authored, Optional)
+#### `luna.toml` Schema (Human-Authored, Optional)
 ```toml
 schema = 1
 
@@ -440,9 +440,9 @@ debounce_ms = 150                   # Trailing-edge filesystem debounce window
 ignore = ["dist/**", "*.bak"]       # Additional glob ignore rules
 ```
 
-#### `recto.lock` Schema (Machine-Generated, Commit to Git)
+#### `luna.lock` Schema (Machine-Generated, Commit to Git)
 ```toml
-# Auto-generated by recto. Do not edit manually.
+# Auto-generated by luna. Do not edit manually.
 schema = 1
 tinytex_version = "v2026.12"
 texlive_year = 2026
@@ -467,7 +467,7 @@ reason = "tikz.sty"
 font = false
 ```
 
-* **Cold CI Acceleration:** When `recto.lock` exists and local TinyTeX lacks some listed packages, Recto diffs `tlmgr list --only-installed` against `recto.lock` and performs **one single batched `tlmgr install <missing...>`** (plus one `luaotfload-tool --update` if any missing entry has `font = true`) BEFORE pass 1—eliminating N compile-fail-install cycles on CI runners.
+* **Cold CI Acceleration:** When `luna.lock` exists and local TinyTeX lacks some listed packages, Luna diffs `tlmgr list --only-installed` against `luna.lock` and performs **one single batched `tlmgr install <missing...>`** (plus one `luaotfload-tool --update` if any missing entry has `font = true`) BEFORE pass 1—eliminating N compile-fail-install cycles on CI runners.
 * **Lockfile Ordering:** Entries are always sorted alphabetically by `name` to produce clean, minimal Git diffs.
 
 ---
@@ -478,7 +478,7 @@ font = false
 Regex-only log scraping is strictly prohibited because TeX wraps arbitrary lines at column 79, splits file paths across lines, and nests parentheses ambiguously. `pkg/texlog` implements a deterministic three-pass pipeline:
 
 #### Pass A: Line Unwrapper (`unwrap.go`)
-* Even though Recto sets `max_print_line=10000`, external TeX configs, Lua callbacks, or `--keep-logs` fixtures may contain classic 79-byte hard-wrapped lines.
+* Even though Luna sets `max_print_line=10000`, external TeX configs, Lua callbacks, or `--keep-logs` fixtures may contain classic 79-byte hard-wrapped lines.
 * **Reassembly Rules:**
   * Track raw line byte length `L`.
   * If `L == 79` (exact classic TeX wrap boundary) AND the line does not terminate a known self-contained record (e.g., blank line, `Transcript written on ...`, balanced `[1]` shipout), mark as continuation candidate.
@@ -542,14 +542,14 @@ Minimum v1.0 catalog mappings (extensible table):
 | `E0107` | `LaTeX Error: Environment X undefined` | Suggests the package commonly providing environment `X` (e.g., `align` -> `amsmath`, `tikzpicture` -> `tikz`, `lstlisting` -> `listings`). |
 | `E0201` | `Package fontspec Error: The font "X" cannot be found` | Explains OpenType/TrueType font not found in TeX tree or system fonts; suggests checking spelling, placing `.ttf`/`.otf` in `[fonts].dirs`, or installing a CTAN font package. |
 | `E0202` | `LuaTeX error` / `[\directlua]:` | Formats the embedded Lua line number and runtime error cleanly without raw TeX token dump. |
-| `E0301` | Missing package/font in `--offline` mode | Names the missing file/font and the exact `recto pkg install <pkg>` command to run when online. |
+| `E0301` | Missing package/font in `--offline` mode | Names the missing file/font and the exact `luna pkg install <pkg>` command to run when online. |
 | `E0302` | Unresolvable package after CTAN search | Names the file not found in TeX Live; suggests checking `\usepackage` spelling or local relative path. |
-| `E0303` | Lockfile mismatch in `--frozen` mode | Lists packages needed by document but absent from `recto.lock`. |
+| `E0303` | Lockfile mismatch in `--frozen` mode | Lists packages needed by document but absent from `luna.lock`. |
 | `E0401` | Non-convergence after `max_passes` | Lists exact auxiliary files whose hashes kept mutating. |
 | `E0402` | Auxiliary state oscillation cycle | Names the oscillating files and cycle period (`pass 1 == pass 3`). |
 | `E0410` | Biber failure | Renders `.blg` error lines (`Found BibTeX data source...`, syntax errors in `.bib` with exact `.bib` line snippet!). |
 | `E0411` | BibTeX failure | Renders `.blg` error lines (duplicate keys, missing fields, broken `.bst`). |
-| `E0501`–`E0505` | Bootstrap / Checksum / Zip-Slip / Permissions | Clear remediation steps (`recto doctor --fix`, proxy env vars, disk space). |
+| `E0501`–`E0505` | Bootstrap / Checksum / Zip-Slip / Permissions | Clear remediation steps (`luna doctor --fix`, proxy env vars, disk space). |
 
 ### 5.5 Source Context & Caret Alignment (`context.go`, `renderer.go`)
 1. Reads lines `[max(1, L-2) .. min(EOF, L+2)]` from `Span.File` (resolving relative paths against `<project-root>`).
@@ -568,10 +568,10 @@ Minimum v1.0 catalog mappings (extensible table):
 **Global Flags (inherited by all subcommands):**
 * `--verbose`, `-v`: Detailed pass timings, subprocess logs, suppressed warnings.
 * `--quiet`, `-q`: Suppress progress and warnings; emit only errors.
-* `--no-color`: Disable ANSI colors (also respects `NO_COLOR` and `RECTO_NO_COLOR`).
+* `--no-color`: Disable ANSI colors (also respects `NO_COLOR` and `LUNA_NO_COLOR`).
 * `--tex-root <path>`: Override TeX Live / TinyTeX root directory.
 * `--use-system-tex`: Force system `$PATH` TeX Live instead of managed TinyTeX.
-* `--config <path>`: Explicit path to `recto.toml`.
+* `--config <path>`: Explicit path to `luna.toml`.
 * `--version`: Print semantic version, commit SHA, build date, Go version, and managed TinyTeX version.
 
 **Deterministic Exit Codes:**
@@ -579,49 +579,49 @@ Minimum v1.0 catalog mappings (extensible table):
 | :--- | :--- |
 | `0` | Success |
 | `1` | LaTeX / Lua / Bibliography compilation error (or `--strict` warning promotion) |
-| `2` | CLI argument error, invalid `recto.toml`/`recto.lock`, or entry file not found |
+| `2` | CLI argument error, invalid `luna.toml`/`luna.lock`, or entry file not found |
 | `3` | Bootstrapper, network, checksum, or package resolution error |
 | `4` | Multi-pass non-convergence or auxiliary state oscillation |
 | `130` | Terminated by `SIGINT` / `SIGTERM` |
 
 ### 6.2 Subcommand Reference
 
-#### `recto build [file.tex]`
+#### `luna build [file.tex]`
 Compiles a LuaLaTeX document to PDF cleanly.
-* **Entry Resolution Order:** (1) explicit positional `[file.tex]`, (2) `[project].entry` in `recto.toml`, (3) if exactly one `.tex` file in cwd contains `\documentclass`, select it automatically (otherwise fail with `exit 2` listing candidates).
+* **Entry Resolution Order:** (1) explicit positional `[file.tex]`, (2) `[project].entry` in `luna.toml`, (3) if exactly one `.tex` file in cwd contains `\documentclass`, select it automatically (otherwise fail with `exit 2` listing candidates).
 * **Flags:**
   * `-o, --output <dir-or-pdf>`: Output directory or explicit `.pdf` filename.
   * `--synctex` (default `true`): Emit `<jobname>.synctex.gz` beside PDF (`--synctex=false` to disable).
   * `--keep-logs` (default `false`): Copy raw `<jobname>.log` beside PDF.
   * `--shell-escape` (default `false`): Enable `\write18` (required for `minted` / `svg`); prints a subtle amber security badge in verbose mode.
   * `--offline` (default `false`): Disable all network calls (bootstrap, `tlmgr search/install`).
-  * `--frozen` (default `false`): Require `recto.lock` and prohibit resolving/installing undeclared packages.
+  * `--frozen` (default `false`): Require `luna.lock` and prohibit resolving/installing undeclared packages.
   * `--strict` (default `false`): Surface overfull/underfull box warnings and fail on unresolved warnings.
   * `--max-passes <int>` (default `6`): Override hard pass cap.
   * `--json` (default `false`): Emit structured JSON build report to stdout.
-  * `--no-lock` (default `false`): Do not create or update `recto.lock`.
+  * `--no-lock` (default `false`): Do not create or update `luna.lock`.
 
-#### `recto watch [file.tex]`
+#### `luna watch [file.tex]`
 Continuous incremental build loop for sub-second edit-save-preview workflows.
 * **Flags:** Inherits all `build` flags (defaulting `--synctex=true`) plus `--debounce <duration>` (default `150ms`) and `--clear` (clear screen before each rebuild).
 * **Watcher Architecture (`internal/watcher`):**
   * Recursively registers directories under `<project-root>` via `fsnotify`, automatically adding newly created subdirectories on `fsnotify.Create`.
   * Dynamically adds external input files recorded in `<cache-dir>/<jobname>.fls` (`INPUT` lines outside `texmf-dist`) so edits to shared parent `.bib` or `.cls` files trigger rebuilds!
-  * **Default Ignore Filter:** `.recto/**`, `.git/**`, output `.pdf`, `.synctex.gz`, `.log`, editor temp/swap files (`*~`, `*.swp`, `*.swo`, `.#*`, `4913`, `*.tmp`), plus patterns from `.gitignore` and `[watch].ignore`.
+  * **Default Ignore Filter:** `.luna/**`, `.git/**`, output `.pdf`, `.synctex.gz`, `.log`, editor temp/swap files (`*~`, `*.swp`, `*.swo`, `.#*`, `4913`, `*.tmp`), plus patterns from `.gitignore` and `[watch].ignore`.
   * **Smart Cancellation:** On file modification, starts/resets the trailing-edge debounce timer (`150ms`). If a build is currently running when a new debounced save fires, immediately cancels the in-flight build's `context.Context` (killing `lualatex` cleanly via `internal/proc`), waits for process reap, and starts the fresh build with warm cache state intact.
-  * **Incremental Speed:** Reuses `.aux`/`.bbl`/`.toc` inside `.recto/cache/<hash>/` across saves; if references/toc did not change, compilation converges in **1 single pass**!
+  * **Incremental Speed:** Reuses `.aux`/`.bbl`/`.toc` inside `.luna/cache/<hash>/` across saves; if references/toc did not change, compilation converges in **1 single pass**!
 
-#### `recto init [dir]`
+#### `luna init [dir]`
 Scaffolds a clean, idiomatic modern LuaLaTeX workspace.
 * **Flags:** `--template <article|report|thesis|beamer>` (default `article`), `--force` (overwrite existing files), `--no-vscode` (skip `.vscode/settings.json`).
 * **Generated Files:**
   * `main.tex`: Clean UTF-8 LuaLaTeX document using `fontspec`, `microtype`, `hyperref`, and `biblatex` (with `backend=biber`).
   * `references.bib`: Sample bibliography entry.
-  * `recto.toml`: Pre-populated project manifest.
-  * `.gitignore`: Ignores `.recto/`, `*.pdf` (commented option), `*.synctex.gz`, OS clutter.
-  * `.vscode/settings.json`: Ready-to-use LaTeX Workshop recipe invoking `recto build --synctex %DOC%` with PDF tab preview and SyncTeX enabled.
+  * `luna.toml`: Pre-populated project manifest.
+  * `.gitignore`: Ignores `.luna/`, `*.pdf` (commented option), `*.synctex.gz`, OS clutter.
+  * `.vscode/settings.json`: Ready-to-use LaTeX Workshop recipe invoking `luna build --synctex %DOC%` with PDF tab preview and SyncTeX enabled.
 
-#### `recto doctor`
+#### `luna doctor`
 Runs non-destructive environment & toolchain health diagnostics.
 * **Flags:** `--fix` (auto-rebuilds stale `luaotfload` DB, prunes orphaned `.staging-*` dirs, repairs `tlmgr` options), `--json`.
 * **Checks Performed:**
@@ -632,19 +632,19 @@ Runs non-destructive environment & toolchain health diagnostics.
   5. Network reachability to GitHub (`tinytex-releases`) and active `tlmgr` CTAN mirror (skipped gracefully if `--offline`).
   6. Disk usage summary of managed TinyTeX and local/project caches.
 
-#### `recto clean`
+#### `luna clean`
 Removes build artifacts cleanly.
-* **Default:** Removes `<project-root>/.recto/cache/` for the current project.
+* **Default:** Removes `<project-root>/.luna/cache/` for the current project.
 * **Flags:** `--all` (also removes `<DataDir>/cache/pkg-index.json` and orphaned downloads; never deletes TinyTeX itself unless `--purge-toolchain` is explicitly passed with confirmation), `--dry-run`.
 
-#### `recto pkg <subcommand>`
+#### `luna pkg <subcommand>`
 First-class TeX Live package & lockfile manager.
-* `recto pkg install <pkg...>`: Installs via managed `tlmgr`, refreshes `luaotfload-tool --update` if font-bearing, and updates `recto.lock` if inside a project.
-* `recto pkg remove <pkg...>`: Removes package via `tlmgr remove` and prunes from `recto.lock`.
-* `recto pkg list [--lock]`: Lists installed TinyTeX packages (or packages pinned in `recto.lock`) with revisions.
-* `recto pkg search <query>`: Searches CTAN packages/files via `tlmgr search --global`.
-* `recto pkg sync`: Installs every package declared in `recto.lock` and `[packages].extra` (ideal for Dockerfiles & CI caching).
-* `recto pkg update`: Runs `tlmgr update --self --all` and refreshes font database.
+* `luna pkg install <pkg...>`: Installs via managed `tlmgr`, refreshes `luaotfload-tool --update` if font-bearing, and updates `luna.lock` if inside a project.
+* `luna pkg remove <pkg...>`: Removes package via `tlmgr remove` and prunes from `luna.lock`.
+* `luna pkg list [--lock]`: Lists installed TinyTeX packages (or packages pinned in `luna.lock`) with revisions.
+* `luna pkg search <query>`: Searches CTAN packages/files via `tlmgr search --global`.
+* `luna pkg sync`: Installs every package declared in `luna.lock` and `[packages].extra` (ideal for Dockerfiles & CI caching).
+* `luna pkg update`: Runs `tlmgr update --self --all` and refreshes font database.
 
 ---
 
@@ -655,7 +655,7 @@ First-class TeX Live package & lockfile manager.
 ```yaml
 # yaml-language-server: $schema=https://goreleaser.com/static/schema.json
 version: 2
-project_name: recto
+project_name: luna
 
 before:
   hooks:
@@ -663,18 +663,18 @@ before:
     - go vet ./...
 
 builds:
-  - id: recto
-    main: ./cmd/recto
-    binary: recto
+  - id: luna
+    main: ./cmd/luna
+    binary: luna
     env:
       - CGO_ENABLED=0
     flags:
       - -trimpath
     ldflags:
       - -s -w
-      - -X github.com/Rhythm2310/recto-tex/cmd/recto.version={{.Version}}
-      - -X github.com/Rhythm2310/recto-tex/cmd/recto.commit={{.ShortCommit}}
-      - -X github.com/Rhythm2310/recto-tex/cmd/recto.date={{.Date}}
+      - -X github.com/Rhythm2310/recto-tex/cmd/luna.version={{.Version}}
+      - -X github.com/Rhythm2310/recto-tex/cmd/luna.commit={{.ShortCommit}}
+      - -X github.com/Rhythm2310/recto-tex/cmd/luna.date={{.Date}}
     goos:
       - linux
       - darwin
@@ -714,7 +714,7 @@ changelog:
       - "^chore:"
 
 brews:
-  - name: recto
+  - name: luna
     repository:
       owner: Rhythm2310
       name: homebrew-tap
@@ -723,10 +723,10 @@ brews:
     description: "LuaLaTeX power. Tectonic simplicity."
     license: "MIT"
     test: |
-      system "#{bin}/recto", "--version"
+      system "#{bin}/luna", "--version"
 
 scoops:
-  - name: recto
+  - name: luna
     repository:
       owner: Rhythm2310
       name: scoop-bucket
@@ -778,7 +778,7 @@ jobs:
       - name: Verify CGO-free build
         env:
           CGO_ENABLED: "0"
-        run: go build -trimpath ./cmd/recto
+        run: go build -trimpath ./cmd/luna
 
   e2e-real-tinytex:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -795,13 +795,13 @@ jobs:
       - name: Cache managed TinyTeX
         uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/recto-e2e-home
+          path: ${{ runner.temp }}/luna-e2e-home
           key: tinytex-${{ runner.os }}-v2026.12
       - name: Run real TinyTeX end-to-end suite
         env:
-          RECTO_HOME: ${{ runner.temp }}/recto-e2e-home
-          RECTO_E2E: "1"
-        run: go test -v -tags=e2e -timeout=10m ./internal/engine/... ./cmd/recto/...
+          LUNA_HOME: ${{ runner.temp }}/luna-e2e-home
+          LUNA_E2E: "1"
+        run: go test -v -tags=e2e -timeout=10m ./internal/engine/... ./cmd/luna/...
 ```
 
 ### 7.3 Testing Strategy & Mock TeX Fixtures
@@ -814,7 +814,7 @@ jobs:
    * Uses the idiomatic Go `TestHelperProcess` / compiled shim binary pattern (`lualatex`, `tlmgr`, `biber`, `bibtex`, `makeindex`, `luaotfload-tool` shims written into `t.TempDir()` and injected via `--tex-root`).
    * Shims read scenario directives from environment variables to simulate:
      * Multi-pass `.aux`/`.toc`/`.bcf` mutations + `biber` invocation.
-     * Pass-1 missing `tikz.sty` -> `tlmgr search` -> `tlmgr install pgf` -> Pass-1 retry -> success + `recto.lock` emission.
+     * Pass-1 missing `tikz.sty` -> `tlmgr search` -> `tlmgr install pgf` -> Pass-1 retry -> success + `luna.lock` emission.
      * Pass-1 missing `"Libertinus Serif"` font -> `tlmgr install libertinus-fonts` -> `luaotfload-tool --update` -> retry -> success.
      * Hung `lualatex` sleeping 60s -> `context.Cancel()` -> verifies process & child process terminate within `<500ms` with zero zombie processes on Unix and Windows.
      * `httptest.NewServer` serving mock TinyTeX `.tar.xz` / `.zip` archives with valid & corrupted SHA-256 checksums + simulated mid-stream 503 retry recovery.

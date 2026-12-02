@@ -107,9 +107,9 @@ func TestEnsureToolchainHappyPathsTarGzTarXzZipAndWarmCache(t *testing.T) {
 			}))
 			defer srv.Close()
 
-			dataDir := filepath.Join(t.TempDir(), "recto-data")
+			dataDir := filepath.Join(t.TempDir(), "luna-data")
 			paths, err := config.ResolvePaths("linux", func(k string) string {
-				if k == "RECTO_HOME" {
+				if k == "LUNA_HOME" {
 					return dataDir
 				}
 				return ""
@@ -144,8 +144,8 @@ func TestEnsureToolchainHappyPathsTarGzTarXzZipAndWarmCache(t *testing.T) {
 			if got.Kind != "managed" {
 				t.Fatalf("Kind = %q, want managed", got.Kind)
 			}
-			if _, err := os.Stat(filepath.Join(paths.TinyTeXDir, ".recto-ready")); err != nil {
-				t.Fatalf("expected .recto-ready sentinel: %v", err)
+			if _, err := os.Stat(filepath.Join(paths.TinyTeXDir, ".luna-ready")); err != nil {
+				t.Fatalf("expected .luna-ready sentinel: %v", err)
 			}
 			if _, err := os.Stat(paths.ToolchainMetaPath); err != nil {
 				t.Fatalf("expected toolchain.json metadata: %v", err)
@@ -159,7 +159,7 @@ func TestEnsureToolchainHappyPathsTarGzTarXzZipAndWarmCache(t *testing.T) {
 				t.Fatalf("EnsureToolchain() second call error: %v", err)
 			}
 			if apiHits.Load() != hitsBefore || len(runner.specs) != cmdsBefore {
-				t.Fatal("expected second EnsureToolchain call to reuse cached .recto-ready installation")
+				t.Fatal("expected second EnsureToolchain call to reuse cached .luna-ready installation")
 			}
 			if got2.BinDir != got.BinDir {
 				t.Fatalf("BinDir mismatch on cached load: %q vs %q", got2.BinDir, got.BinDir)
@@ -169,9 +169,9 @@ func TestEnsureToolchainHappyPathsTarGzTarXzZipAndWarmCache(t *testing.T) {
 }
 
 func TestEnsureToolchainCancelCleansStagingAndOfflineFailsFast(t *testing.T) {
-	dataDir := filepath.Join(t.TempDir(), "recto-data")
+	dataDir := filepath.Join(t.TempDir(), "luna-data")
 	paths, err := config.ResolvePaths("linux", func(k string) string {
-		if k == "RECTO_HOME" {
+		if k == "LUNA_HOME" {
 			return dataDir
 		}
 		return ""
@@ -254,7 +254,7 @@ func TestEnsureToolchainOverrideAndSystemDetection(t *testing.T) {
 	}
 
 	paths, err := config.ResolvePaths("linux", func(k string) string {
-		if k == "RECTO_HOME" {
+		if k == "LUNA_HOME" {
 			return filepath.Join(t.TempDir(), "data")
 		}
 		return ""
@@ -263,14 +263,14 @@ func TestEnsureToolchainOverrideAndSystemDetection(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// 1. RECTO_TEX_ROOT override
+	// 1. LUNA_TEX_ROOT override
 	tc, err := bootstrap.EnsureToolchain(context.Background(), bootstrap.EnsureOptions{
 		Paths:  paths,
 		Mode:   manifest.ToolchainManaged,
-		Getenv: func(k string) string { if k == "RECTO_TEX_ROOT" { return sysRoot }; return "" },
+		Getenv: func(k string) string { if k == "LUNA_TEX_ROOT" { return sysRoot }; return "" },
 	})
 	if err != nil {
-		t.Fatalf("EnsureToolchain(RECTO_TEX_ROOT) error: %v", err)
+		t.Fatalf("EnsureToolchain(LUNA_TEX_ROOT) error: %v", err)
 	}
 	if tc.Kind != "override" || tc.BinDir != binDir {
 		t.Fatalf("unexpected override toolchain: %+v", tc)

@@ -40,20 +40,20 @@ jobs:
         env:
           CGO_ENABLED: "0"
         run: |
-          out="recto"
+          out="luna"
           if [ "${{ runner.os }}" = "Windows" ]; then
-            out="recto.exe"
+            out="luna.exe"
           fi
-          go build -trimpath -o "$out" ./cmd/recto
+          go build -trimpath -o "$out" ./cmd/luna
           ./"$out" --version
       - name: Upload compiled binary
         if: matrix.go == '1.26'
         uses: actions/upload-artifact@v4
         with:
-          name: recto-${{ runner.os }}-${{ runner.arch }}
+          name: luna-${{ runner.os }}-${{ runner.arch }}
           path: |
-            recto
-            recto.exe
+            luna
+            luna.exe
           if-no-files-found: ignore
 
   cross-compile:
@@ -76,12 +76,12 @@ jobs:
               ext=".exe"
             fi
             echo "Building $GOOS/$GOARCH..."
-            GOOS="$GOOS" GOARCH="$GOARCH" go build -trimpath -o "dist/recto-${GOOS}-${GOARCH}${ext}" ./cmd/recto
+            GOOS="$GOOS" GOARCH="$GOARCH" go build -trimpath -o "dist/luna-${GOOS}-${GOARCH}${ext}" ./cmd/luna
           done
       - name: Upload cross-compiled binaries
         uses: actions/upload-artifact@v4
         with:
-          name: recto-cross-binaries
+          name: luna-cross-binaries
           path: dist/
 
   e2e-real-tinytex:
@@ -101,11 +101,11 @@ jobs:
         if: hashFiles('**/*e2e_test.go') != ''
         uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/recto-e2e-home
+          path: ${{ runner.temp }}/luna-e2e-home
           key: tinytex-${{ runner.os }}-v2026.12
       - name: Run real TinyTeX end-to-end suite
         if: hashFiles('**/*e2e_test.go') != ''
         env:
-          RECTO_HOME: ${{ runner.temp }}/recto-e2e-home
-          RECTO_E2E: "1"
-        run: go test -v -p 1 -tags=e2e -timeout=15m ./internal/engine/... ./cmd/recto/...
+          LUNA_HOME: ${{ runner.temp }}/luna-e2e-home
+          LUNA_E2E: "1"
+        run: go test -v -p 1 -tags=e2e -timeout=25m ./internal/engine/... ./cmd/luna/...

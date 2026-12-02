@@ -18,10 +18,10 @@ import (
 	"github.com/Rhythm2310/recto-tex/pkg/manifest"
 )
 
-const sentinelFilename = ".recto-ready"
+const sentinelFilename = ".luna-ready"
 
 // Toolchain describes the active LuaLaTeX + tlmgr toolchain discovered or
-// bootstrapped by Recto.
+// bootstrapped by Luna.
 type Toolchain struct {
 	Kind         string `json:"kind"` // "managed" | "system" | "override"
 	Root         string `json:"root"`
@@ -79,12 +79,12 @@ func EnsureToolchain(ctx context.Context, opts EnsureOptions) (Toolchain, error)
 		isWritable = isDirWritable
 	}
 
-	offline := opts.Offline || getenv("RECTO_OFFLINE") == "1"
+	offline := opts.Offline || getenv("LUNA_OFFLINE") == "1"
 
-	// 1. Explicit override: --tex-root or RECTO_TEX_ROOT
+	// 1. Explicit override: --tex-root or LUNA_TEX_ROOT
 	texRoot := strings.TrimSpace(opts.TeXRootOverride)
 	if texRoot == "" {
-		texRoot = strings.TrimSpace(getenv("RECTO_TEX_ROOT"))
+		texRoot = strings.TrimSpace(getenv("LUNA_TEX_ROOT"))
 	}
 	if texRoot != "" {
 		return resolveFromRoot("override", texRoot, opts.Paths.TexmfVarDir, "", isWritable)
@@ -116,7 +116,7 @@ func EnsureToolchain(ctx context.Context, opts EnsureOptions) (Toolchain, error)
 		}
 	}
 
-	// 4. Managed mode (or auto fallback): fast path if .recto-ready exists.
+	// 4. Managed mode (or auto fallback): fast path if .luna-ready exists.
 	if tc, ok := tryExistingManaged(opts.Paths, isWritable); ok {
 		return tc, nil
 	}
@@ -169,7 +169,7 @@ func installManagedTinyTeX(
 
 	mirrorBase := strings.TrimSpace(opts.MirrorAPIBase)
 	if mirrorBase == "" {
-		mirrorBase = strings.TrimSpace(getenv("RECTO_TINYTEX_MIRROR"))
+		mirrorBase = strings.TrimSpace(getenv("LUNA_TINYTEX_MIRROR"))
 	}
 
 	client := opts.HTTPClient
@@ -353,7 +353,7 @@ func resolveFromPATH(lookPath func(string) (string, error), texmfVarDir string, 
 }
 
 func isDirWritable(dir string) bool {
-	tmp, err := os.CreateTemp(dir, ".recto-write-probe-*")
+	tmp, err := os.CreateTemp(dir, ".luna-write-probe-*")
 	if err != nil {
 		return false
 	}
@@ -374,7 +374,7 @@ func writeJSONAtomic(path string, value any) error {
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return manifest.WrapCode(manifest.ErrBootstrap, fmt.Sprintf("create dir %s", dir), err)
 	}
-	tmp, err := os.CreateTemp(dir, "."+filepath.Base(path)+".recto-tmp-*")
+	tmp, err := os.CreateTemp(dir, "."+filepath.Base(path)+".luna-tmp-*")
 	if err != nil {
 		return manifest.WrapCode(manifest.ErrBootstrap, fmt.Sprintf("create temp %s", path), err)
 	}

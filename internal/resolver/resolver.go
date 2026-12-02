@@ -32,7 +32,7 @@ type Options struct {
 }
 
 // Resolver implements engine.ResourceResolver with 3-tier lookup, per-build
-// deduplication, font DB updates, and recto.lock synchronization.
+// deduplication, font DB updates, and luna.lock synchronization.
 type Resolver struct {
 	opts             Options
 	cache            *SearchCache
@@ -64,7 +64,7 @@ func (r *Resolver) FontUpdated() bool {
 }
 
 func (r *Resolver) isOffline() bool {
-	return r.opts.Offline || r.opts.Getenv("RECTO_OFFLINE") == "1"
+	return r.opts.Offline || r.opts.Getenv("LUNA_OFFLINE") == "1"
 }
 
 func (r *Resolver) lockfilePath() string {
@@ -83,7 +83,7 @@ func (r *Resolver) ensureCacheLoaded() {
 }
 
 // SyncLockfile performs a single batched install for any packages declared in
-// recto.lock (and [packages].extra) that are not yet installed in tc.
+// luna.lock (and [packages].extra) that are not yet installed in tc.
 func (r *Resolver) SyncLockfile(ctx context.Context, tc bootstrap.Toolchain) ([]string, error) {
 	lockPath := r.lockfilePath()
 	var lf manifest.Lockfile
@@ -114,7 +114,7 @@ func (r *Resolver) SyncLockfile(ctx context.Context, tc bootstrap.Toolchain) ([]
 			}
 		}
 	} else if !hasLock && len(r.opts.ExtraPackages) > 0 {
-		return nil, fmt.Errorf("%w: --frozen requires recto.lock", manifest.ErrFrozenLockfile)
+		return nil, fmt.Errorf("%w: --frozen requires luna.lock", manifest.ErrFrozenLockfile)
 	}
 
 	if len(required) == 0 {
@@ -139,7 +139,7 @@ func (r *Resolver) SyncLockfile(ctx context.Context, tc bootstrap.Toolchain) ([]
 	}
 
 	if r.isOffline() {
-		return nil, fmt.Errorf("%w: missing packages [%s]; run `recto pkg sync` when online",
+		return nil, fmt.Errorf("%w: missing packages [%s]; run `luna pkg sync` when online",
 			manifest.ErrOffline, strings.Join(missing, ", "))
 	}
 
@@ -159,7 +159,7 @@ func (r *Resolver) SyncLockfile(ctx context.Context, tc bootstrap.Toolchain) ([]
 
 // ResolveMissing resolves missing TeX files, fonts, or binaries through Tier 1
 // (builtin_map.json), Tier 2 (pkg-index.json), and Tier 3 (`tlmgr search`),
-// installs them in one batch, updates recto.lock, and signals pass retry.
+// installs them in one batch, updates luna.lock, and signals pass retry.
 func (r *Resolver) ResolveMissing(
 	ctx context.Context,
 	tc bootstrap.Toolchain,
@@ -218,11 +218,11 @@ func (r *Resolver) ResolveMissing(
 		}
 
 		if r.opts.Frozen && (!hasLock || !lockedSet[res.Package]) {
-			return nil, false, fmt.Errorf("%w: package %q (for %q) is absent from recto.lock",
+			return nil, false, fmt.Errorf("%w: package %q (for %q) is absent from luna.lock",
 				manifest.ErrFrozenLockfile, res.Package, target)
 		}
 		if r.isOffline() {
-			return nil, false, fmt.Errorf("%w: %q requires package %q; run `recto pkg install %s` when online",
+			return nil, false, fmt.Errorf("%w: %q requires package %q; run `luna pkg install %s` when online",
 				manifest.ErrOffline, target, res.Package, res.Package)
 		}
 

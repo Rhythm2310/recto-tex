@@ -40,7 +40,7 @@ type IgnoreFilter struct {
 }
 
 var defaultBasePatterns = []string{
-	".recto/**",
+	".luna/**",
 	".git/**",
 	"*.synctex.gz",
 	"*.log",
@@ -126,9 +126,9 @@ func (f *IgnoreFilter) ShouldIgnore(p string) bool {
 	relSlash = strings.TrimPrefix(relSlash, "./")
 	base := path.Base(relSlash)
 
-	// Always skip .recto and .git directory trees regardless of nesting.
+	// Always skip .luna and .git directory trees regardless of nesting.
 	for _, seg := range strings.Split(relSlash, "/") {
-		if seg == ".recto" || seg == ".git" {
+		if seg == ".luna" || seg == ".git" {
 			return true
 		}
 	}

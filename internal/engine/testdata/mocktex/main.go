@@ -12,8 +12,8 @@ import (
 
 func main() {
 	exeName := strings.TrimSuffix(strings.ToLower(filepath.Base(os.Args[0])), ".exe")
-	scenario := os.Getenv("RECTO_MOCK_SCENARIO")
-	stateDir := os.Getenv("RECTO_MOCK_STATE_DIR")
+	scenario := os.Getenv("LUNA_MOCK_SCENARIO")
+	stateDir := os.Getenv("LUNA_MOCK_STATE_DIR")
 
 	switch exeName {
 	case "biber":
@@ -123,10 +123,10 @@ func runMakeindex(args []string) {
 
 func runLuaLaTeX(scenario, stateDir string, args []string) {
 	if scenario == "sleep" {
-		if os.Getenv("RECTO_MOCK_CHILD") != "1" {
+		if os.Getenv("LUNA_MOCK_CHILD") != "1" {
 			// #nosec G204 -- mock shim spawns itself to test tree termination.
 			child := exec.Command(os.Args[0], args...)
-			child.Env = append(os.Environ(), "RECTO_MOCK_CHILD=1")
+			child.Env = append(os.Environ(), "LUNA_MOCK_CHILD=1")
 			_ = child.Start()
 		}
 		time.Sleep(60 * time.Second)

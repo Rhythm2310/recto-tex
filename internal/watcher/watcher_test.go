@@ -22,7 +22,7 @@ func TestParseFLSInputsExcludesTexmfDistAndIncludesExternalDeps(t *testing.T) {
 		"INPUT " + filepath.Join(texRoot, "texmf-dist", "tex", "latex", "base", "article.cls") + "\n" +
 		"INPUT " + filepath.Join(projRoot, "main.tex") + "\n" +
 		"INPUT " + extBib + "\n" +
-		"OUTPUT " + filepath.Join(projRoot, ".recto", "cache", "abc", "main.aux") + "\n"
+		"OUTPUT " + filepath.Join(projRoot, ".luna", "cache", "abc", "main.aux") + "\n"
 
 	flsPath := filepath.Join(t.TempDir(), "main.fls")
 	if err := os.WriteFile(flsPath, []byte(flsContent), 0o600); err != nil {

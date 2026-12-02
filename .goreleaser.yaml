@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://goreleaser.com/static/schema.json
 version: 2
-project_name: recto
+project_name: luna
 
 before:
   hooks:
@@ -8,9 +8,9 @@ before:
     - go vet ./...
 
 builds:
-  - id: recto
-    main: ./cmd/recto
-    binary: recto
+  - id: luna
+    main: ./cmd/luna
+    binary: luna
     env:
       - CGO_ENABLED=0
     flags:
@@ -59,7 +59,7 @@ changelog:
       - "^chore:"
 
 brews:
-  - name: recto
+  - name: luna
     repository:
       owner: Rhythm2310
       name: homebrew-tap
@@ -69,10 +69,10 @@ brews:
     description: "LuaLaTeX power. Tectonic simplicity."
     license: "MIT"
     test: |
-      system "#{bin}/recto", "--version"
+      system "#{bin}/luna", "--version"
 
 scoops:
-  - name: recto
+  - name: luna
     repository:
       owner: Rhythm2310
       name: scoop-bucket

@@ -1,4 +1,4 @@
-// Package engine implements Recto's isolated workspace, SHA-256 convergence
+// Package engine implements Luna's isolated workspace, SHA-256 convergence
 // tracking, bibliography/index orchestration, and multi-pass LuaLaTeX loop.
 package engine
 
@@ -54,7 +54,7 @@ type PromotedArtifacts struct {
 }
 
 var skippedMirrorDirs = map[string]bool{
-	".recto":       true,
+	".luna":       true,
 	".git":         true,
 	".hg":          true,
 	".svn":         true,
@@ -94,14 +94,14 @@ func PrepareWorkspace(opts WorkspaceOptions) (Workspace, error) {
 
 	cacheBase := strings.TrimSpace(opts.CacheDirOverride)
 	if cacheBase == "" {
-		cacheBase = strings.TrimSpace(getenv("RECTO_CACHE_DIR"))
+		cacheBase = strings.TrimSpace(getenv("LUNA_CACHE_DIR"))
 	}
 
 	var cacheDir string
 	if cacheBase != "" {
 		cacheDir = filepath.Join(filepath.Clean(cacheBase), projectHash)
 	} else {
-		candidate := filepath.Join(absRoot, ".recto", "cache", projectHash)
+		candidate := filepath.Join(absRoot, ".luna", "cache", projectHash)
 		if err := os.MkdirAll(candidate, 0o750); err == nil && dirWritable(candidate) {
 			cacheDir = candidate
 		} else if opts.FallbackCacheDir != "" {
@@ -230,7 +230,7 @@ func isPathInside(root, candidate string) bool {
 }
 
 func dirWritable(dir string) bool {
-	tmp, err := os.CreateTemp(dir, ".recto-probe-*")
+	tmp, err := os.CreateTemp(dir, ".luna-probe-*")
 	if err != nil {
 		return false
 	}
@@ -246,14 +246,14 @@ func copyFileAtomic(srcPath, dstPath string) error {
 		return fmt.Errorf("create target directory %s: %w", dstDir, err)
 	}
 
-	// #nosec G304 -- srcPath is inside Recto's isolated CacheDir.
+	// #nosec G304 -- srcPath is inside Luna's isolated CacheDir.
 	src, err := os.Open(filepath.Clean(srcPath))
 	if err != nil {
 		return fmt.Errorf("open source %s: %w", srcPath, err)
 	}
 	defer func() { _ = src.Close() }()
 
-	tmpPattern := fmt.Sprintf(".%s.recto-tmp-%d-*", filepath.Base(dstPath), os.Getpid())
+	tmpPattern := fmt.Sprintf(".%s.luna-tmp-%d-*", filepath.Base(dstPath), os.Getpid())
 	tmp, err := os.CreateTemp(dstDir, tmpPattern)
 	if err != nil {
 		return fmt.Errorf("create temp file in %s: %w", dstDir, err)

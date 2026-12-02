@@ -143,7 +143,7 @@ func Translate(d texlog.Diagnostic) texlog.Diagnostic {
 		d.Code = "E0201"
 		d.Title = "OpenType/TrueType font could not be found"
 		d.Note = "LuaTeX/fontspec could not locate the requested font in the TeX tree, system fonts, or project font directories."
-		d.Help = "verify the font name, place .ttf/.otf files under [fonts].dirs in recto.toml, or install the CTAN font package."
+		d.Help = "verify the font name, place .ttf/.otf files under [fonts].dirs in luna.toml, or install the CTAN font package."
 
 	case d.Package == "luatex" || strings.Contains(msg, "LuaTeX error") || strings.Contains(msg, `[\directlua]`):
 		d.Code = "E0202"
@@ -165,7 +165,7 @@ func Translate(d texlog.Diagnostic) texlog.Diagnostic {
 	return d
 }
 
-// FromError converts a typed Recto domain error into a cataloged Diagnostic.
+// FromError converts a typed Luna domain error into a cataloged Diagnostic.
 func FromError(err error) texlog.Diagnostic {
 	switch {
 	case errors.Is(err, manifest.ErrOffline):
@@ -174,7 +174,7 @@ func FromError(err error) texlog.Diagnostic {
 			Severity: texlog.SeverityError,
 			Title:    "missing package or toolchain in offline mode",
 			Message:  err.Error(),
-			Help:     "run `recto pkg install <pkg>` or rebuild without `--offline` when connected.",
+			Help:     "run `luna pkg install <pkg>` or rebuild without `--offline` when connected.",
 		}
 	case errors.Is(err, manifest.ErrUnresolvablePkg):
 		return texlog.Diagnostic{
@@ -190,7 +190,7 @@ func FromError(err error) texlog.Diagnostic {
 			Severity: texlog.SeverityError,
 			Title:    "lockfile out of sync in frozen mode",
 			Message:  err.Error(),
-			Help:     "run `recto pkg sync` or rebuild without `--frozen` and commit the updated recto.lock.",
+			Help:     "run `luna pkg sync` or rebuild without `--frozen` and commit the updated luna.lock.",
 		}
 	case errors.Is(err, manifest.ErrNonConvergence):
 		return texlog.Diagnostic{
@@ -198,7 +198,7 @@ func FromError(err error) texlog.Diagnostic {
 			Severity: texlog.SeverityError,
 			Title:    "document did not converge within max_passes",
 			Message:  err.Error(),
-			Help:     "check for unstable floats/tables or raise `build.max_passes` in recto.toml.",
+			Help:     "check for unstable floats/tables or raise `build.max_passes` in luna.toml.",
 		}
 	case errors.Is(err, manifest.ErrOscillation):
 		return texlog.Diagnostic{
@@ -214,7 +214,7 @@ func FromError(err error) texlog.Diagnostic {
 			Severity: texlog.SeverityError,
 			Title:    "TinyTeX archive SHA-256 checksum mismatch",
 			Message:  err.Error(),
-			Help:     "retry the download or run `recto doctor --fix` to clear cached download artifacts.",
+			Help:     "retry the download or run `luna doctor --fix` to clear cached download artifacts.",
 		}
 	case errors.Is(err, manifest.ErrPathTraversal):
 		return texlog.Diagnostic{
@@ -230,7 +230,7 @@ func FromError(err error) texlog.Diagnostic {
 			Severity: texlog.SeverityError,
 			Title:    "TinyTeX toolchain bootstrap failed",
 			Message:  err.Error(),
-			Help:     "run `recto doctor --fix`, verify network/proxy settings, or pass `--use-system-tex`.",
+			Help:     "run `luna doctor --fix`, verify network/proxy settings, or pass `--use-system-tex`.",
 		}
 	default:
 		return texlog.Diagnostic{

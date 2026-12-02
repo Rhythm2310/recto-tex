@@ -78,7 +78,7 @@ func ResolveRelease(ctx context.Context, client *http.Client, target Target, api
 		return ReleaseAsset{}, manifest.WrapCode(manifest.ErrBootstrap, "build release metadata request", err)
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "recto-bootstrap")
+	req.Header.Set("User-Agent", "luna-bootstrap")
 
 	// #nosec G704 -- URL is constructed from a validated GitHub API or user-configured mirror base.
 	resp, err := client.Do(req)

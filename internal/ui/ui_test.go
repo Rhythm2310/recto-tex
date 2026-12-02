@@ -44,9 +44,9 @@ func TestThemeColorAndFallbackDetection(t *testing.T) {
 			wantASCII: false,
 		},
 		{
-			name:      "RECTO_NO_COLOR disables color on tty",
+			name:      "LUNA_NO_COLOR disables color on tty",
 			opts:      ui.ThemeOptions{},
-			env:       map[string]string{"RECTO_NO_COLOR": "true"},
+			env:       map[string]string{"LUNA_NO_COLOR": "true"},
 			isTTY:     true,
 			wantColor: false,
 			wantASCII: false,

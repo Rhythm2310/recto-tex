@@ -14,11 +14,11 @@ import (
 )
 
 const (
-	ProjectConfigFilename = "recto.toml"
-	LockfileFilename      = "recto.lock"
+	ProjectConfigFilename = "luna.toml"
+	LockfileFilename      = "luna.lock"
 )
 
-// LoadOptions configures project root discovery and recto.toml loading.
+// LoadOptions configures project root discovery and luna.toml loading.
 type LoadOptions struct {
 	WorkDir    string
 	ConfigPath string
@@ -32,7 +32,7 @@ type LoadedProject struct {
 	Config     manifest.ProjectConfig
 }
 
-// DiscoverProjectRoot walks upward from startDir looking for recto.toml or recto.lock.
+// DiscoverProjectRoot walks upward from startDir looking for luna.toml or luna.lock.
 // If neither is found, it returns the cleaned absolute startDir.
 func DiscoverProjectRoot(startDir string) (string, error) {
 	if startDir == "" {
@@ -60,7 +60,7 @@ func DiscoverProjectRoot(startDir string) (string, error) {
 	}
 }
 
-// LoadProject discovers the project root and loads recto.toml (or defaults if absent).
+// LoadProject discovers the project root and loads luna.toml (or defaults if absent).
 func LoadProject(opts LoadOptions) (LoadedProject, error) {
 	workDir := opts.WorkDir
 	if workDir == "" {
@@ -124,7 +124,7 @@ func LoadProject(opts LoadOptions) (LoadedProject, error) {
 }
 
 func decodeProjectTOML(path string, dst *manifest.ProjectConfig) error {
-	// #nosec G304 -- reads explicit or discovered recto.toml path.
+	// #nosec G304 -- reads explicit or discovered luna.toml path.
 	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return manifest.WrapCode(manifest.ErrInvalidConfig, fmt.Sprintf("read config %s", path), err)
@@ -151,14 +151,14 @@ func SaveProject(path string, cfg manifest.ProjectConfig) error {
 	var buf bytes.Buffer
 	enc := toml.NewEncoder(&buf)
 	if err := enc.Encode(cfg); err != nil {
-		return fmt.Errorf("config: encode recto.toml: %w", err)
+		return fmt.Errorf("config: encode luna.toml: %w", err)
 	}
 	return writeFileAtomic(path, buf.Bytes(), 0o644)
 }
 
 // ResolveEntry resolves the target .tex entry file following SPEC.md §6.2:
 //  1. explicit positional argument (relative to workDir)
-//  2. [project].entry from recto.toml (relative to projectRoot)
+//  2. [project].entry from luna.toml (relative to projectRoot)
 //  3. unique *.tex file in workDir containing \documentclass
 func ResolveEntry(projectRoot, workDir, explicitArg string, cfg manifest.ProjectConfig) (string, error) {
 	if explicitArg != "" {
@@ -227,7 +227,7 @@ func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
 		return fmt.Errorf("config: create directory %s: %w", dir, err)
 	}
 
-	tmp, err := os.CreateTemp(dir, "."+filepath.Base(path)+".recto-tmp-*")
+	tmp, err := os.CreateTemp(dir, "."+filepath.Base(path)+".luna-tmp-*")
 	if err != nil {
 		return fmt.Errorf("config: create temp file for %s: %w", path, err)
 	}

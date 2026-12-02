@@ -44,13 +44,13 @@ func assertCleanCLISourceDir(t *testing.T, root string) {
 			return walkErr
 		}
 		if d.IsDir() {
-			if d.Name() == ".recto" {
+			if d.Name() == ".luna" {
 				return filepath.SkipDir
 			}
 			return nil
 		}
 		name := d.Name()
-		for _, ext := range []string{".aux", ".log", ".fls", ".toc", ".out", ".bbl", ".bcf", ".blg", ".run.xml", ".idx", ".ilg", ".ind"} {
+		for _, ext := range []string{".aux", ".log", ".fls", ".toc", ".out", ".bbl", ".bcf", ".blg", ".run.xml", ".idx", ".ilg", ".ind", ".nav", ".snm", ".vrb", ".lof", ".lot"} {
 			if strings.HasSuffix(name, ext) {
 				t.Fatalf("stray TeX build artifact %q leaked into source directory %s", p, root)
 			}
@@ -122,8 +122,8 @@ func copyCLIFixture(t *testing.T, name string) string {
 }
 
 func TestE2ECLILifecycle(t *testing.T) {
-	if os.Getenv("RECTO_E2E") == "0" {
-		t.Skip("RECTO_E2E=0; skipping live TinyTeX CLI E2E test")
+	if os.Getenv("LUNA_E2E") == "0" {
+		t.Skip("LUNA_E2E=0; skipping live TinyTeX CLI E2E test")
 	}
 	acquireE2ELock(t)
 
@@ -142,7 +142,7 @@ func TestE2ECLILifecycle(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Minute)
 	defer cancel()
 
-	// 1. recto build --json
+	// 1. luna build --json
 	var stdout, stderr bytes.Buffer
 	code := Execute(ctx, []string{"build", "--json"}, os.Getenv, strings.NewReader(""), &stdout, &stderr)
 	if code != manifest.ExitCodeOK {
@@ -167,7 +167,7 @@ func TestE2ECLILifecycle(t *testing.T) {
 	}
 	assertCleanCLISourceDir(t, projDir)
 
-	// 2. recto doctor --json
+	// 2. luna doctor --json
 	stdout.Reset()
 	stderr.Reset()
 	code = Execute(ctx, []string{"doctor", "--json"}, os.Getenv, strings.NewReader(""), &stdout, &stderr)
@@ -184,21 +184,21 @@ func TestE2ECLILifecycle(t *testing.T) {
 		t.Fatalf("expected doctor healthy=true, got:\n%s", stdout.String())
 	}
 
-	// 3. recto clean
+	// 3. luna clean
 	stdout.Reset()
 	stderr.Reset()
 	code = Execute(ctx, []string{"clean", "--no-color"}, os.Getenv, strings.NewReader(""), &stdout, &stderr)
 	if code != manifest.ExitCodeOK {
 		t.Fatalf("clean exit=%d, want 0 (stderr=%s)", code, stderr.String())
 	}
-	if _, err := os.Stat(filepath.Join(projDir, ".recto", "cache")); !os.IsNotExist(err) {
-		t.Fatalf("expected .recto/cache removed after clean, stat err=%v", err)
+	if _, err := os.Stat(filepath.Join(projDir, ".luna", "cache")); !os.IsNotExist(err) {
+		t.Fatalf("expected .luna/cache removed after clean, stat err=%v", err)
 	}
 }
 
 func TestE2EInitAndBuild(t *testing.T) {
-	if os.Getenv("RECTO_E2E") == "0" {
-		t.Skip("RECTO_E2E=0; skipping live TinyTeX init+build E2E test")
+	if os.Getenv("LUNA_E2E") == "0" {
+		t.Skip("LUNA_E2E=0; skipping live TinyTeX init+build E2E test")
 	}
 	acquireE2ELock(t)
 
@@ -230,5 +230,157 @@ func TestE2EInitAndBuild(t *testing.T) {
 		t.Fatalf("build after init exit=%d, want 0 (stdout=%s stderr=%s)", code, stdout.String(), stderr.String())
 	}
 	assertValidCLIPDF(t, filepath.Join(workDir, "main.pdf"))
+	assertCleanCLISourceDir(t, workDir)
+}
+
+func TestE2EInitAllTemplatesAndBuild(t *testing.T) {
+	if os.Getenv("LUNA_E2E") == "0" {
+		t.Skip("LUNA_E2E=0; skipping live TinyTeX all-templates E2E test")
+	}
+	acquireE2ELock(t)
+
+	origWD, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_ = os.Chdir(origWD)
+	})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+
+	for _, tmpl := range []string{"article", "report", "thesis", "beamer"} {
+		t.Run(tmpl, func(t *testing.T) {
+			workDir := t.TempDir()
+			if err := os.Chdir(workDir); err != nil {
+				t.Fatal(err)
+			}
+			defer func() {
+				_ = os.Chdir(origWD)
+			}()
+
+			var stdout, stderr bytes.Buffer
+			code := Execute(ctx, []string{"init", "--template", tmpl, "--no-color"}, os.Getenv, strings.NewReader(""), &stdout, &stderr)
+			if code != manifest.ExitCodeOK {
+				t.Fatalf("init --template %s exit=%d, want 0 (stderr=%s)", tmpl, code, stderr.String())
+			}
+
+			stdout.Reset()
+			stderr.Reset()
+			code = Execute(ctx, []string{"build", "--json"}, os.Getenv, strings.NewReader(""), &stdout, &stderr)
+			if code != manifest.ExitCodeOK {
+				t.Fatalf("build (%s) exit=%d, want 0 (stdout=%s stderr=%s)", tmpl, code, stdout.String(), stderr.String())
+			}
+
+			assertValidCLIPDF(t, filepath.Join(workDir, "main.pdf"))
+			assertCleanCLISourceDir(t, workDir)
+		})
+	}
+}
+
+func TestE2ETier8MonographCLIAndFrozenRebuild(t *testing.T) {
+	if os.Getenv("LUNA_E2E") == "0" {
+		t.Skip("LUNA_E2E=0; skipping live TinyTeX monograph CLI E2E test")
+	}
+	acquireE2ELock(t)
+
+	origWD, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	projDir := copyCLIFixture(t, "tier8_full_monograph")
+	if err := os.Chdir(projDir); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_ = os.Chdir(origWD)
+	})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+
+	// 1. Build full multi-chapter monograph -> emits dist/monograph.pdf.
+	var stdout, stderr bytes.Buffer
+	code := Execute(ctx, []string{"build", "--json"}, os.Getenv, strings.NewReader(""), &stdout, &stderr)
+	if code != manifest.ExitCodeOK {
+		t.Fatalf("monograph build --json exit=%d, want 0 (stdout=%s stderr=%s)", code, stdout.String(), stderr.String())
+	}
+	pdfPath := filepath.Join(projDir, "dist", "monograph.pdf")
+	assertValidCLIPDF(t, pdfPath)
+	assertCleanCLISourceDir(t, projDir)
+
+	// 2. Pin dependencies in luna.lock (pkgs may already be present from earlier E2E tiers).
+	stdout.Reset()
+	stderr.Reset()
+	code = Execute(ctx, []string{"pkg", "install", "biblatex", "pgf", "siunitx", "luacode", "booktabs", "--no-color"}, os.Getenv, strings.NewReader(""), &stdout, &stderr)
+	if code != manifest.ExitCodeOK {
+		t.Fatalf("pkg install exit=%d, want 0 (stdout=%s stderr=%s)", code, stdout.String(), stderr.String())
+	}
+	if _, err := os.Stat(filepath.Join(projDir, "luna.lock")); err != nil {
+		t.Fatalf("expected luna.lock after pkg install: %v", err)
+	}
+
+	// 3. Clean workspace cache and rebuild cleanly with --frozen --offline.
+	stdout.Reset()
+	stderr.Reset()
+	if code = Execute(ctx, []string{"clean", "--no-color"}, os.Getenv, strings.NewReader(""), &stdout, &stderr); code != manifest.ExitCodeOK {
+		t.Fatalf("clean exit=%d (stderr=%s)", code, stderr.String())
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	code = Execute(ctx, []string{"build", "--frozen", "--offline", "--json"}, os.Getenv, strings.NewReader(""), &stdout, &stderr)
+	if code != manifest.ExitCodeOK {
+		t.Fatalf("frozen offline rebuild exit=%d, want 0 (stdout=%s stderr=%s)", code, stdout.String(), stderr.String())
+	}
+	assertValidCLIPDF(t, pdfPath)
+	assertCleanCLISourceDir(t, projDir)
+}
+
+func TestE2EDiagnosticJSONOnBrokenTeX(t *testing.T) {
+	if os.Getenv("LUNA_E2E") == "0" {
+		t.Skip("LUNA_E2E=0; skipping live TinyTeX diagnostic E2E test")
+	}
+	acquireE2ELock(t)
+
+	origWD, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	workDir := t.TempDir()
+	if err := os.Chdir(workDir); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_ = os.Chdir(origWD)
+	})
+
+	brokenTeX := "\\documentclass{article}\n\\begin{document}\nHello \\textblod{typo}\n\\end{document}\n"
+	if err := os.WriteFile(filepath.Join(workDir, "main.tex"), []byte(brokenTeX), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+
+	var stdout, stderr bytes.Buffer
+	code := Execute(ctx, []string{"build", "--json"}, os.Getenv, strings.NewReader(""), &stdout, &stderr)
+	if code != manifest.ExitCodeCompile {
+		t.Fatalf("broken tex exit=%d, want %d (stdout=%s stderr=%s)", code, manifest.ExitCodeCompile, stdout.String(), stderr.String())
+	}
+	var rep struct {
+		Success     bool `json:"success"`
+		Diagnostics []struct {
+			Code string `json:"code"`
+			Help string `json:"help"`
+		} `json:"diagnostics"`
+	}
+	if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
+		t.Fatalf("decode broken build JSON: %v\n%s", err, stdout.String())
+	}
+	if rep.Success || len(rep.Diagnostics) == 0 || rep.Diagnostics[0].Code != "E0101" {
+		t.Fatalf("expected E0101 diagnostic on broken tex, got: %+v", rep)
+	}
 	assertCleanCLISourceDir(t, workDir)
 }

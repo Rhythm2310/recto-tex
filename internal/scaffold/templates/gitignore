@@ -1,5 +1,5 @@
-# Recto build cache
-.recto/
+# Luna build cache
+.luna/
 
 # Compiled PDFs (uncomment to exclude compiled PDFs from Git)
 # *.pdf

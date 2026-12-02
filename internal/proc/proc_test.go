@@ -20,7 +20,7 @@ func TestHelperProcess(t *testing.T) {
 	if os.Getenv("GO_WANT_HELPER_PROCESS") != "1" {
 		return
 	}
-	mode := os.Getenv("RECTO_HELPER_MODE")
+	mode := os.Getenv("LUNA_HELPER_MODE")
 	switch mode {
 	case "echo":
 		_, _ = fmt.Fprintln(os.Stdout, strings.Join(os.Args[len(os.Args)-2:], "|"))
@@ -29,10 +29,10 @@ func TestHelperProcess(t *testing.T) {
 	case "exit7":
 		os.Exit(7)
 	case "parent":
-		pidFile := os.Getenv("RECTO_GRANDCHILD_PID_FILE")
+		pidFile := os.Getenv("LUNA_GRANDCHILD_PID_FILE")
 		// #nosec G204,G702 -- TestHelperProcess re-invokes the test binary itself.
 		cmd := exec.Command(os.Args[0], "-test.run=TestHelperProcess")
-		cmd.Env = append(os.Environ(), "GO_WANT_HELPER_PROCESS=1", "RECTO_HELPER_MODE=grandchild", "RECTO_GRANDCHILD_PID_FILE="+pidFile)
+		cmd.Env = append(os.Environ(), "GO_WANT_HELPER_PROCESS=1", "LUNA_HELPER_MODE=grandchild", "LUNA_GRANDCHILD_PID_FILE="+pidFile)
 		if err := cmd.Start(); err != nil {
 			fmt.Fprintf(os.Stderr, "start grandchild: %v\n", err)
 			os.Exit(2)
@@ -40,7 +40,7 @@ func TestHelperProcess(t *testing.T) {
 		time.Sleep(60 * time.Second)
 		os.Exit(0)
 	case "grandchild":
-		pidFile := os.Getenv("RECTO_GRANDCHILD_PID_FILE")
+		pidFile := os.Getenv("LUNA_GRANDCHILD_PID_FILE")
 		// #nosec G703 -- pidFile is created inside t.TempDir() by the test.
 		if err := os.WriteFile(filepath.Clean(pidFile), []byte(strconv.Itoa(os.Getpid())), 0o600); err != nil {
 			os.Exit(3)
@@ -57,7 +57,7 @@ func helperSpec(dir, mode string, extraEnv []string, extraArgs ...string) proc.S
 	args := append([]string{"-test.run=TestHelperProcess"}, extraArgs...)
 	env := append(os.Environ(),
 		"GO_WANT_HELPER_PROCESS=1",
-		"RECTO_HELPER_MODE="+mode,
+		"LUNA_HELPER_MODE="+mode,
 	)
 	env = append(env, extraEnv...)
 	return proc.Spec{
@@ -111,7 +111,7 @@ func TestOSRunnerKillsProcessTreeOnCancel(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	spec := helperSpec(tmpDir, "parent", []string{"RECTO_GRANDCHILD_PID_FILE=" + pidFile})
+	spec := helperSpec(tmpDir, "parent", []string{"LUNA_GRANDCHILD_PID_FILE=" + pidFile})
 	spec.GracePeriod = 150 * time.Millisecond
 
 	type runOutcome struct {

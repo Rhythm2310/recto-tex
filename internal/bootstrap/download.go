@@ -123,7 +123,7 @@ func downloadAttempt(
 	if err != nil {
 		return false, err
 	}
-	httpReq.Header.Set("User-Agent", "recto-bootstrap")
+	httpReq.Header.Set("User-Agent", "luna-bootstrap")
 	if offset > 0 {
 		httpReq.Header.Set("Range", fmt.Sprintf("bytes=%d-", offset))
 	}

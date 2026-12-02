@@ -1,6 +1,6 @@
-/recto
-/recto.exe
+/luna
+/luna.exe
 *.test
 *.out
-.recto/
+.luna/
 .DS_Store

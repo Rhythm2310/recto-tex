@@ -1,8 +1,8 @@
 {
   "latex-workshop.latex.tools": [
     {
-      "name": "recto",
-      "command": "recto",
+      "name": "luna",
+      "command": "luna",
       "args": [
         "build",
         "--synctex",
@@ -13,11 +13,11 @@
   ],
   "latex-workshop.latex.recipes": [
     {
-      "name": "Recto (LuaLaTeX)",
-      "tools": ["recto"]
+      "name": "Luna (LuaLaTeX)",
+      "tools": ["luna"]
     }
   ],
-  "latex-workshop.latex.recipe.default": "Recto (LuaLaTeX)",
+  "latex-workshop.latex.recipe.default": "Luna (LuaLaTeX)",
   "latex-workshop.latex.autoClean.run": "never",
   "latex-workshop.view.pdf.viewer": "tab",
   "latex-workshop.synctex.afterBuild.enabled": false

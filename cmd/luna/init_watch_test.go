@@ -46,7 +46,7 @@ func TestInitCommandTemplatesFlagsAndValidation(t *testing.T) {
 	if code != manifest.ExitCodeOK {
 		t.Fatalf("init --template thesis exit = %d, want 0 (stderr=%s)", code, stderr.String())
 	}
-	for _, rel := range []string{"main.tex", "references.bib", "recto.toml", ".gitignore", filepath.Join(".vscode", "settings.json")} {
+	for _, rel := range []string{"main.tex", "references.bib", "luna.toml", ".gitignore", filepath.Join(".vscode", "settings.json")} {
 		if _, err := os.Stat(filepath.Join(targetDir, rel)); err != nil {
 			t.Fatalf("expected scaffolded file %q: %v", rel, err)
 		}

@@ -21,7 +21,7 @@ import (
 func newPkgCommand(ctx context.Context, app *cliApp) *cobra.Command {
 	pkgCmd := &cobra.Command{
 		Use:   "pkg",
-		Short: "Manage TeX Live packages and recto.lock",
+		Short: "Manage TeX Live packages and luna.lock",
 	}
 
 	var listLock bool
@@ -33,12 +33,12 @@ func newPkgCommand(ctx context.Context, app *cliApp) *cobra.Command {
 			return runPkgList(ctx, c, app, listLock)
 		},
 	}
-	listCmd.Flags().BoolVar(&listLock, "lock", false, "list packages pinned in recto.lock")
+	listCmd.Flags().BoolVar(&listLock, "lock", false, "list packages pinned in luna.lock")
 
 	pkgCmd.AddCommand(
 		&cobra.Command{
 			Use:   "install <pkg...>",
-			Short: "Install TeX Live packages and update recto.lock",
+			Short: "Install TeX Live packages and update luna.lock",
 			Args:  cobra.MinimumNArgs(1),
 			RunE: func(c *cobra.Command, args []string) error {
 				return runPkgInstall(ctx, c, app, args)
@@ -46,7 +46,7 @@ func newPkgCommand(ctx context.Context, app *cliApp) *cobra.Command {
 		},
 		&cobra.Command{
 			Use:   "remove <pkg...>",
-			Short: "Remove TeX Live packages and prune recto.lock",
+			Short: "Remove TeX Live packages and prune luna.lock",
 			Args:  cobra.MinimumNArgs(1),
 			RunE: func(c *cobra.Command, args []string) error {
 				return runPkgRemove(ctx, c, app, args)
@@ -63,7 +63,7 @@ func newPkgCommand(ctx context.Context, app *cliApp) *cobra.Command {
 		},
 		&cobra.Command{
 			Use:   "sync",
-			Short: "Install all packages pinned in recto.lock and [packages].extra",
+			Short: "Install all packages pinned in luna.lock and [packages].extra",
 			Args:  cobra.NoArgs,
 			RunE: func(c *cobra.Command, _ []string) error {
 				return runPkgSync(ctx, c, app)
@@ -86,7 +86,7 @@ func resolvePkgContext(ctx context.Context, app *cliApp, offline bool) (config.P
 	home, _ := os.UserHomeDir()
 	paths, err := config.ResolvePaths(runtime.GOOS, app.getenv, home)
 	if err != nil {
-		return config.Paths{}, bootstrap.Toolchain{}, manifest.WrapCode(manifest.ErrBootstrap, "resolve Recto data paths", err)
+		return config.Paths{}, bootstrap.Toolchain{}, manifest.WrapCode(manifest.ErrBootstrap, "resolve Luna data paths", err)
 	}
 	cfg := app.project.Config
 	tc, err := bootstrap.EnsureToolchain(ctx, bootstrap.EnsureOptions{
@@ -188,7 +188,7 @@ func runPkgList(ctx context.Context, cmd *cobra.Command, app *cliApp, lockOnly b
 			return err
 		}
 		if !ok || len(lf.Packages) == 0 {
-			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "No packages pinned in recto.lock.")
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "No packages pinned in luna.lock.")
 			return nil
 		}
 		for _, p := range lf.Packages {

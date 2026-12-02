@@ -51,10 +51,10 @@ func TestGenerateAllFourTemplatesValidatesConfigAndJSON(t *testing.T) {
 				}
 			}
 
-			// 2. recto.toml loads & validates cleanly
+			// 2. luna.toml loads & validates cleanly
 			loaded, err := config.LoadProject(config.LoadOptions{WorkDir: dir})
 			if err != nil || !loaded.HasConfig || loaded.Config.Project.Entry != "main.tex" {
-				t.Fatalf("generated recto.toml invalid: err=%v loaded=%+v", err, loaded)
+				t.Fatalf("generated luna.toml invalid: err=%v loaded=%+v", err, loaded)
 			}
 
 			// 3. .vscode/settings.json is valid JSON

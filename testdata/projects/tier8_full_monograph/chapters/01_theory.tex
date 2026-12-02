@@ -1,0 +1,30 @@
+\chapter{Theoretical Model}\label{chap:theory}
+
+Modern LuaLaTeX workflows unify embedded scripting\index{Lua!embedded scripting}
+with modern OpenType math typography~\cite{knuth1986texbook,hagen2005luatex}.
+
+\begin{proposition}[Isolated Cache Equivalence]\label{prop:cache}
+Mirroring relative directory skeletons inside the workspace cache preserves
+multi-file \texttt{\textbackslash include} semantics without source pollution.
+\end{proposition}
+
+Forward cross-reference check: experimental telemetry is tabulated in
+Table~\ref{tab:telemetry} inside Chapter~\ref{chap:experiments}, and visualized
+in Figure~\ref{fig:monograph-graph}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    state/.style={circle, draw, minimum size=1.0cm},
+    edge/.style={-{Stealth}, thick}
+  ]
+    \node[state] (p1) {$P_1$};
+    \node[state, right=1.8cm of p1] (b1) {Bib};
+    \node[state, right=1.8cm of b1] (idx) {Idx};
+    \node[state, right=1.8cm of idx] (p2) {$P_2$};
+    \draw[edge] (p1) -- (b1);
+    \draw[edge] (b1) -- (idx);
+    \draw[edge] (idx) -- (p2);
+  \end{tikzpicture}
+  \caption{Multi-stage build convergence pipeline.}\label{fig:monograph-graph}
+\end{figure}

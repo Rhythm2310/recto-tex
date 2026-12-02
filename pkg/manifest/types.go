@@ -1,5 +1,5 @@
 // Package manifest defines the schemas, defaults, validation rules, and
-// exit-code-mapped domain errors for recto.toml and recto.lock.
+// exit-code-mapped domain errors for luna.toml and luna.lock.
 package manifest
 
 import (
@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	// CurrentSchema is the supported schema version for recto.toml and recto.lock.
+	// CurrentSchema is the supported schema version for luna.toml and luna.lock.
 	CurrentSchema = 1
 
 	// DefaultTinyTeXVersion is the pinned default TinyTeX release tag.
@@ -27,7 +27,7 @@ const (
 	MaxPasses = 15
 )
 
-// ToolchainMode selects how Recto discovers or provisions LuaLaTeX.
+// ToolchainMode selects how Luna discovers or provisions LuaLaTeX.
 type ToolchainMode string
 
 const (
@@ -46,7 +46,7 @@ const (
 	ExitCodeInterrupted = 130
 )
 
-// Typed sentinel errors for deterministic exit-code translation in cmd/recto.
+// Typed sentinel errors for deterministic exit-code translation in cmd/luna.
 var (
 	ErrCompilationFailed = &CodedError{Code: ExitCodeCompile, Msg: "compilation failed"}
 	ErrStrictWarnings    = &CodedError{Code: ExitCodeCompile, Msg: "strict mode warning limit failed"}
@@ -64,7 +64,7 @@ var (
 	ErrOscillation       = &CodedError{Code: ExitCodeConvergence, Msg: "auxiliary state oscillation detected"}
 )
 
-// CodedError associates a domain error with a deterministic Recto exit code.
+// CodedError associates a domain error with a deterministic Luna exit code.
 type CodedError struct {
 	Code int
 	Msg  string
@@ -91,7 +91,7 @@ func WrapCode(sentinel *CodedError, contextMsg string, cause error) error {
 	return fmt.Errorf("%s: %w: %w", contextMsg, sentinel, cause)
 }
 
-// ExitCode maps any error to its Recto process exit code.
+// ExitCode maps any error to its Luna process exit code.
 func ExitCode(err error) int {
 	if err == nil {
 		return ExitCodeOK
@@ -106,7 +106,7 @@ func ExitCode(err error) int {
 	return ExitCodeCompile
 }
 
-// ProjectConfig represents the human-authored recto.toml schema.
+// ProjectConfig represents the human-authored luna.toml schema.
 type ProjectConfig struct {
 	Schema    int             `toml:"schema"`
 	Project   ProjectSection  `toml:"project"`
@@ -190,7 +190,7 @@ func (c ProjectConfig) Validate() error {
 	return nil
 }
 
-// Lockfile represents the machine-generated recto.lock schema.
+// Lockfile represents the machine-generated luna.lock schema.
 type Lockfile struct {
 	Schema         int             `toml:"schema"`
 	TinyTeXVersion string          `toml:"tinytex_version"`
@@ -199,7 +199,7 @@ type Lockfile struct {
 	Packages       []LockedPackage `toml:"package"`
 }
 
-// LockedPackage records a pinned TeX Live package in recto.lock.
+// LockedPackage records a pinned TeX Live package in luna.lock.
 type LockedPackage struct {
 	Name     string `toml:"name"`
 	Revision int    `toml:"revision"`

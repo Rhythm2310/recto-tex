@@ -45,11 +45,11 @@ func registerBuildFlags(cmd *cobra.Command, opts *buildOptions) {
 	f.BoolVar(&opts.KeepLogs, "keep-logs", false, "copy raw <jobname>.log beside PDF")
 	f.BoolVar(&opts.ShellEscape, "shell-escape", false, "enable \\write18 shell escape")
 	f.BoolVar(&opts.Offline, "offline", false, "disable all network calls")
-	f.BoolVar(&opts.Frozen, "frozen", false, "require recto.lock and forbid undeclared packages")
+	f.BoolVar(&opts.Frozen, "frozen", false, "require luna.lock and forbid undeclared packages")
 	f.BoolVar(&opts.Strict, "strict", false, "surface box warnings and fail on unresolved warnings")
 	f.IntVar(&opts.MaxPasses, "max-passes", opts.MaxPasses, "maximum compilation passes (1..15)")
 	f.BoolVar(&opts.JSON, "json", false, "emit structured JSON build report to stdout")
-	f.BoolVar(&opts.NoLock, "no-lock", false, "do not create or update recto.lock")
+	f.BoolVar(&opts.NoLock, "no-lock", false, "do not create or update luna.lock")
 }
 
 func newBuildCommand(ctx context.Context, app *cliApp) *cobra.Command {
@@ -107,7 +107,7 @@ func validateAndPrepareBuild(ctx context.Context, cmd *cobra.Command, app *cliAp
 	home, _ := os.UserHomeDir()
 	paths, err := config.ResolvePaths(runtime.GOOS, app.getenv, home)
 	if err != nil {
-		return preparedBuild{}, manifest.WrapCode(manifest.ErrBootstrap, "resolve Recto data paths", err)
+		return preparedBuild{}, manifest.WrapCode(manifest.ErrBootstrap, "resolve Luna data paths", err)
 	}
 
 	tc, err := bootstrap.EnsureToolchain(ctx, bootstrap.EnsureOptions{

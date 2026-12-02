@@ -20,7 +20,7 @@ import (
 var compiledMockTexBin string
 
 func TestMain(m *testing.M) {
-	tmpDir, err := os.MkdirTemp("", "recto-mocktex-*")
+	tmpDir, err := os.MkdirTemp("", "luna-mocktex-*")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "create temp dir: %v\n", err)
 		os.Exit(1)
@@ -67,8 +67,8 @@ func installMockToolchain(t *testing.T, scenario string) (bootstrap.Toolchain, s
 	}
 
 	stateDir := t.TempDir()
-	t.Setenv("RECTO_MOCK_SCENARIO", scenario)
-	t.Setenv("RECTO_MOCK_STATE_DIR", stateDir)
+	t.Setenv("LUNA_MOCK_SCENARIO", scenario)
+	t.Setenv("LUNA_MOCK_STATE_DIR", stateDir)
 
 	return bootstrap.Toolchain{
 		Kind:         "managed",

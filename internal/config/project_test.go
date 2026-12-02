@@ -48,7 +48,7 @@ extra = ["microtype", "booktabs"]
 debounce_ms = 250
 ignore = ["dist/**"]
 `
-	if err := os.WriteFile(filepath.Join(root, "recto.toml"), []byte(tomlBody), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "luna.toml"), []byte(tomlBody), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -80,7 +80,7 @@ func TestLoadProjectDefaultsAndValidationErrors(t *testing.T) {
 		t.Fatalf("LoadProject() on empty dir unexpected error: %v", err)
 	}
 	if loaded.HasConfig {
-		t.Fatal("expected HasConfig=false when recto.toml is absent")
+		t.Fatal("expected HasConfig=false when luna.toml is absent")
 	}
 	if loaded.Config.Build.MaxPasses != 6 || !loaded.Config.Build.SyncTeX {
 		t.Fatalf("expected default build config, got %+v", loaded.Config.Build)
@@ -112,7 +112,7 @@ func TestSaveProjectRoundTrip(t *testing.T) {
 	cfg.Project.Entry = "main.tex"
 	cfg.Packages.Extra = []string{"booktabs"}
 
-	path := filepath.Join(dir, "recto.toml")
+	path := filepath.Join(dir, "luna.toml")
 	if err := config.SaveProject(path, cfg); err != nil {
 		t.Fatalf("SaveProject() error: %v", err)
 	}

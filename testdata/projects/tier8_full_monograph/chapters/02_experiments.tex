@@ -1,0 +1,30 @@
+\chapter{Lua-Computed Telemetry}\label{chap:experiments}
+
+This chapter exercises \texttt{luacode*}\index{luacode}, \texttt{siunitx},
+\texttt{booktabs}, and backward references to Proposition~\ref{prop:cache}.
+
+\begin{luacode*}
+function emit_telemetry_rows()
+  for k = 1, 5 do
+    local res = 1.0 / (2 ^ k)
+    local ms = k * 145
+    tex.sprint(string.format("%d & %.4f & %d \\\\", k, res, ms))
+  end
+end
+\end{luacode*}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Synthetic Convergence Series Computed in Lua}
+  \label{tab:telemetry}
+  \begin{tabular}{rrr}
+    \toprule
+    Pass $k$ & Residual & Elapsed (\unit{\milli\second}) \\
+    \midrule
+    \directlua{emit_telemetry_rows()}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Measured peak bandwidth reached \qty{64.2}{\mebi\byte\per\second} with
+bibliography entries rendered cleanly from \cite{hagen2005luatex}.

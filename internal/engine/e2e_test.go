@@ -22,8 +22,8 @@ import (
 
 func ensureLiveTinyTeX(t *testing.T) (config.Paths, bootstrap.Toolchain) {
 	t.Helper()
-	if os.Getenv("RECTO_E2E") == "0" {
-		t.Skip("RECTO_E2E=0; skipping live TinyTeX E2E test")
+	if os.Getenv("LUNA_E2E") == "0" {
+		t.Skip("LUNA_E2E=0; skipping live TinyTeX E2E test")
 	}
 
 	paths, err := config.ResolveDefaultPaths()
@@ -35,7 +35,7 @@ func ensureLiveTinyTeX(t *testing.T) (config.Paths, bootstrap.Toolchain) {
 	defer cancel()
 
 	// Serialize live TinyTeX / tlmgr operations across packages when E2E tests
-	// share RECTO_HOME without `go test -p 1`.
+	// share LUNA_HOME without `go test -p 1`.
 	lock, err := bootstrap.AcquireLock(ctx, filepath.Join(paths.DataDir, "e2e.lock"), nil)
 	if err != nil {
 		t.Fatalf("AcquireLock(e2e.lock): %v", err)
@@ -106,13 +106,13 @@ func assertCleanSourceDir(t *testing.T, root string) {
 			return walkErr
 		}
 		if d.IsDir() {
-			if d.Name() == ".recto" {
+			if d.Name() == ".luna" {
 				return filepath.SkipDir
 			}
 			return nil
 		}
 		name := d.Name()
-		for _, ext := range []string{".aux", ".log", ".fls", ".toc", ".out", ".bbl", ".bcf", ".blg", ".run.xml", ".idx", ".ilg", ".ind"} {
+		for _, ext := range []string{".aux", ".log", ".fls", ".toc", ".out", ".bbl", ".bcf", ".blg", ".run.xml", ".idx", ".ilg", ".ind", ".nav", ".snm", ".vrb", ".lof", ".lot"} {
 			if strings.HasSuffix(name, ext) {
 				t.Fatalf("stray TeX build artifact %q leaked into source directory %s", p, root)
 			}
@@ -267,7 +267,87 @@ func TestE2EAutoPackageInstall(t *testing.T) {
 	assertValidPDFAndSyncTeX(t, res.Artifacts.PDFPath, res.Artifacts.SyncTeXPath)
 	assertCleanSourceDir(t, root)
 
-	if _, statErr := os.Stat(filepath.Join(root, "recto.lock")); statErr != nil {
-		t.Fatalf("expected recto.lock to be written after auto-install: %v", statErr)
+	if _, statErr := os.Stat(filepath.Join(root, "luna.lock")); statErr != nil {
+		t.Fatalf("expected luna.lock to be written after auto-install: %v", statErr)
+	}
+}
+
+func runTieredFixture(t *testing.T, fixture, outputDir, jobname string, maxPasses int) (string, engine.BuildResult) {
+	t.Helper()
+	paths, tc := ensureLiveTinyTeX(t)
+	root := copyFixtureProject(t, fixture)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Minute)
+	defer cancel()
+
+	resPtr := resolver.New(resolver.Options{
+		ProjectRoot:    root,
+		CachePath:      filepath.Join(paths.CacheDir, "pkg-index.json"),
+		TinyTeXVersion: manifest.DefaultTinyTeXVersion,
+	})
+
+	res, err := engine.Build(ctx, engine.BuildOptions{
+		ProjectRoot:      root,
+		EntryTex:         filepath.Join(root, "main.tex"),
+		OutputDir:        outputDir,
+		Jobname:          jobname,
+		Toolchain:        tc,
+		Resolver:         resPtr,
+		SyncTeX:          true,
+		MaxPasses:        maxPasses,
+		FallbackCacheDir: paths.CacheDir,
+	})
+	if err != nil {
+		t.Fatalf("Build %s failed: %v", fixture, err)
+	}
+	assertValidPDFAndSyncTeX(t, res.Artifacts.PDFPath, res.Artifacts.SyncTeXPath)
+	assertCleanSourceDir(t, root)
+	return root, res
+}
+
+func TestE2ETier4BibTeXAndIndex(t *testing.T) {
+	_, res := runTieredFixture(t, "tier4_bibtex_index", ".", "", 8)
+	if res.Passes < 2 {
+		t.Fatalf("expected >= 2 passes for BibTeX + MakeIndex convergence, got %d", res.Passes)
+	}
+	if res.PageCount < 2 {
+		t.Fatalf("expected >= 2 pages (body + printed index), got %d", res.PageCount)
+	}
+}
+
+func TestE2ETier5LuaCodeAndUnicodeMath(t *testing.T) {
+	_, res := runTieredFixture(t, "tier5_lua_code", ".", "", 6)
+	if res.PageCount < 1 {
+		t.Fatalf("expected >= 1 page, got %d", res.PageCount)
+	}
+}
+
+func TestE2ETier6BeamerPresentation(t *testing.T) {
+	_, res := runTieredFixture(t, "tier6_beamer_presentation", ".", "", 6)
+	if res.PageCount < 4 {
+		t.Fatalf("expected >= 4 overlay slide pages, got %d", res.PageCount)
+	}
+}
+
+func TestE2ETier7TikZGraphicsAndMath(t *testing.T) {
+	_, res := runTieredFixture(t, "tier7_tikz_graphics_math", ".", "", 8)
+	if res.PageCount < 1 {
+		t.Fatalf("expected >= 1 page, got %d", res.PageCount)
+	}
+}
+
+func TestE2ETier8FullMonograph(t *testing.T) {
+	root, res := runTieredFixture(t, "tier8_full_monograph", "dist", "monograph", 10)
+	if res.Passes < 3 {
+		t.Fatalf("expected >= 3 passes for book TOC+LOF+LOT+biblatex+makeindex, got %d", res.Passes)
+	}
+	if res.PageCount < 5 {
+		t.Fatalf("expected >= 5 pages in compiled monograph, got %d", res.PageCount)
+	}
+	if filepath.Base(res.Artifacts.PDFPath) != "monograph.pdf" {
+		t.Fatalf("expected monograph.pdf, got %s", res.Artifacts.PDFPath)
+	}
+	if _, err := os.Stat(filepath.Join(root, "dist", "monograph.pdf")); err != nil {
+		t.Fatalf("expected dist/monograph.pdf: %v", err)
 	}
 }

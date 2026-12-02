@@ -1,0 +1,53 @@
+\documentclass{beamer}
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\usepackage{fontspec}
+\usepackage{amsmath}
+
+\title{Tier 6: LuaLaTeX Beamer Deck}
+\subtitle{Overlays, Blocks, Columns, and Math}
+\author{Luna E2E Suite}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+  \tableofcontents
+\end{frame}
+
+\section{Architecture}
+\begin{frame}{Pipeline Overlays}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Build Isolation}
+        \begin{itemize}
+          \item<1-> Hash workspace inside \texttt{.luna/cache}
+          \item<2-> Zero stray \texttt{.aux} or \texttt{.nav} artifacts
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Convergence Metric}
+        \only<1>{Initial pass captures references.}
+        \only<2>{Fixed-point hash terminates loop:
+          \[
+            H_{k+1} = H_k \implies \text{done}.
+          \]
+        }
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Verification}
+\begin{frame}{Summary}
+  \begin{alertblock}{Result}
+    Beamer multi-page overlays compiled cleanly under LuaLaTeX.
+  \end{alertblock}
+\end{frame}
+
+\end{document}

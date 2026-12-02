@@ -1,5 +1,5 @@
-// Package config resolves Recto toolchain/data paths and loads or persists
-// recto.toml and recto.lock manifests.
+// Package config resolves Luna toolchain/data paths and loads or persists
+// luna.toml and luna.lock manifests.
 package config
 
 import (
@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-// Paths holds the isolated user-level directories and files managed by Recto.
+// Paths holds the isolated user-level directories and files managed by Luna.
 type Paths struct {
 	DataDir           string
 	TinyTeXDir        string
@@ -30,7 +30,7 @@ func ResolveDefaultPaths() (Paths, error) {
 	return ResolvePaths(runtime.GOOS, os.Getenv, home)
 }
 
-// ResolvePaths resolves isolated Recto directories for a given OS, env lookup,
+// ResolvePaths resolves isolated Luna directories for a given OS, env lookup,
 // and home directory.
 func ResolvePaths(goos string, getenv func(string) string, homeDir string) (Paths, error) {
 	if getenv == nil {
@@ -38,14 +38,14 @@ func ResolvePaths(goos string, getenv func(string) string, homeDir string) (Path
 	}
 
 	var dataDir string
-	if override := strings.TrimSpace(getenv("RECTO_HOME")); override != "" {
+	if override := strings.TrimSpace(getenv("LUNA_HOME")); override != "" {
 		dataDir = filepath.Clean(override)
 	} else {
 		base, err := resolveDataBase(goos, getenv, homeDir)
 		if err != nil {
 			return Paths{}, err
 		}
-		dataDir = filepath.Join(base, "recto")
+		dataDir = filepath.Join(base, "luna")
 	}
 
 	return Paths{

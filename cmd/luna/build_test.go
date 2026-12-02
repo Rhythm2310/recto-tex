@@ -46,14 +46,14 @@ func buildMockTexBinDir(t *testing.T, repoSubdir, scenario string) (texRoot stri
 	}
 
 	stateDir := t.TempDir()
-	rectoHome := filepath.Join(t.TempDir(), "recto-home")
-	t.Setenv("RECTO_MOCK_SCENARIO", scenario)
-	t.Setenv("RECTO_MOCK_STATE_DIR", stateDir)
+	lunaHome := filepath.Join(t.TempDir(), "luna-home")
+	t.Setenv("LUNA_MOCK_SCENARIO", scenario)
+	t.Setenv("LUNA_MOCK_STATE_DIR", stateDir)
 
 	return texRoot, func(k string) string {
 		switch k {
-		case "RECTO_HOME":
-			return rectoHome
+		case "LUNA_HOME":
+			return lunaHome
 		default:
 			return ""
 		}
@@ -143,7 +143,7 @@ func TestBuildAutoResolvesPackagesFontsAndGuardsOfflineFrozen(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// 1. Missing tikz.sty -> auto-installs pgf, retries, updates recto.lock
+	// 1. Missing tikz.sty -> auto-installs pgf, retries, updates luna.lock
 	proj1 := t.TempDir()
 	_ = os.WriteFile(filepath.Join(proj1, "main.tex"), []byte("\\documentclass{article}\n\\usepackage{tikz}\n\\begin{document}x\\end{document}\n"), 0o600)
 	if err := os.Chdir(proj1); err != nil {
@@ -160,8 +160,8 @@ func TestBuildAutoResolvesPackagesFontsAndGuardsOfflineFrozen(t *testing.T) {
 	if !strings.Contains(stdout.String(), "Installed pgf") || !strings.Contains(stdout.String(), "Built main.pdf") {
 		t.Fatalf("expected install notice and build summary, got %q", stdout.String())
 	}
-	if _, err := os.Stat(filepath.Join(proj1, "recto.lock")); err != nil {
-		t.Fatalf("expected recto.lock written after auto-install: %v", err)
+	if _, err := os.Stat(filepath.Join(proj1, "luna.lock")); err != nil {
+		t.Fatalf("expected luna.lock written after auto-install: %v", err)
 	}
 
 	// 2. Missing fontspec font -> auto-installs libertinus-fonts + runs luaotfload-tool --update
@@ -200,7 +200,7 @@ func TestBuildAutoResolvesPackagesFontsAndGuardsOfflineFrozen(t *testing.T) {
 	}
 
 	// 5. --frozen -> exit 3 (E0303)
-	_ = os.WriteFile(filepath.Join(proj2, "recto.lock"), []byte("schema = 1\ntinytex_version = \"v2026.12\"\ntexlive_year = 2026\nrepository = \"https://mirror.ctan.org/systems/texlive/tlnet\"\n"), 0o600)
+	_ = os.WriteFile(filepath.Join(proj2, "luna.lock"), []byte("schema = 1\ntinytex_version = \"v2026.12\"\ntexlive_year = 2026\nrepository = \"https://mirror.ctan.org/systems/texlive/tlnet\"\n"), 0o600)
 	texRootFrz, envFnFrz := buildMockTexBinDir(t, origWD, "missing-sty")
 	stdout.Reset()
 	stderr.Reset()

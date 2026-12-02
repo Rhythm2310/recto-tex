@@ -51,14 +51,14 @@ func runClean(ctx context.Context, cmd *cobra.Command, app *cliApp, opts cleanOp
 	home, _ := os.UserHomeDir()
 	paths, err := config.ResolvePaths(runtime.GOOS, app.getenv, home)
 	if err != nil {
-		return manifest.WrapCode(manifest.ErrBootstrap, "resolve Recto data paths", err)
+		return manifest.WrapCode(manifest.ErrBootstrap, "resolve Luna data paths", err)
 	}
 
 	out := cmd.OutOrStdout()
 	targets := []cleanTarget{
 		{
 			label: "project cache",
-			path:  filepath.Join(app.project.Root, ".recto", "cache"),
+			path:  filepath.Join(app.project.Root, ".luna", "cache"),
 		},
 	}
 	if opts.All {
@@ -115,7 +115,7 @@ func runClean(ctx context.Context, cmd *cobra.Command, app *cliApp, opts cleanOp
 			_, _ = fmt.Fprintf(out, "would remove %s: %s\n", tgt.label, tgt.path)
 			continue
 		}
-		// #nosec G703 -- removes known Recto cache/download/toolchain paths resolved from config.Paths and project Root.
+		// #nosec G703 -- removes known Luna cache/download/toolchain paths resolved from config.Paths and project Root.
 		if err := os.RemoveAll(filepath.Clean(tgt.path)); err != nil {
 			return fmt.Errorf("clean %s (%s): %w", tgt.label, tgt.path, err)
 		}

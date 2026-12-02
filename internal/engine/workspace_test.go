@@ -14,7 +14,7 @@ func TestPrepareWorkspaceMirrorsSubdirsAndUsesDeterministicHash(t *testing.T) {
 		"chapters/intro",
 		"figures",
 		".git/objects",
-		".recto/old",
+		".luna/old",
 		"node_modules/pkg",
 	} {
 		if err := os.MkdirAll(filepath.Join(root, rel), 0o750); err != nil {
@@ -49,25 +49,25 @@ func TestPrepareWorkspaceMirrorsSubdirsAndUsesDeterministicHash(t *testing.T) {
 		t.Fatalf("Jobname = %q, want thesis", ws1.Jobname)
 	}
 
-	// Subdirectories mirrored; VCS/.recto/node_modules skipped.
+	// Subdirectories mirrored; VCS/.luna/node_modules skipped.
 	if _, err := os.Stat(filepath.Join(ws1.CacheDir, "chapters", "intro")); err != nil {
 		t.Fatalf("expected mirrored subdir chapters/intro: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(ws1.CacheDir, "figures")); err != nil {
 		t.Fatalf("expected mirrored subdir figures: %v", err)
 	}
-	for _, skipped := range []string{".git", ".recto", "node_modules"} {
+	for _, skipped := range []string{".git", ".luna", "node_modules"} {
 		if _, err := os.Stat(filepath.Join(ws1.CacheDir, skipped)); err == nil {
 			t.Fatalf("did not expect %s inside CacheDir", skipped)
 		}
 	}
 
-	// RECTO_CACHE_DIR override isolates cache outside projectRoot.
+	// LUNA_CACHE_DIR override isolates cache outside projectRoot.
 	customCache := t.TempDir()
 	wsOverride, err := engine.PrepareWorkspace(engine.WorkspaceOptions{
 		ProjectRoot: root,
 		EntryTex:    entry,
-		Getenv:      func(k string) string { if k == "RECTO_CACHE_DIR" { return customCache }; return "" },
+		Getenv:      func(k string) string { if k == "LUNA_CACHE_DIR" { return customCache }; return "" },
 	})
 	if err != nil {
 		t.Fatal(err)

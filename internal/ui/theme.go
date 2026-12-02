@@ -78,7 +78,7 @@ func NewTheme(opts ThemeOptions) *Theme {
 	dumbTerm := strings.EqualFold(strings.TrimSpace(getenv("TERM")), "dumb")
 	colorDisabled := opts.NoColor ||
 		getenv("NO_COLOR") != "" ||
-		getenv("RECTO_NO_COLOR") != "" ||
+		getenv("LUNA_NO_COLOR") != "" ||
 		dumbTerm ||
 		!outTTY
 

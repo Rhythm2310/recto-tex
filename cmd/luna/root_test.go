@@ -18,7 +18,7 @@ func TestExecuteVersionAndHelp(t *testing.T) {
 		t.Fatalf("--version exit code = %d, want 0 (stderr: %s)", code, stderr.String())
 	}
 	out := stdout.String()
-	if !strings.Contains(out, "recto") || !strings.Contains(out, runtime.Version()) || !strings.Contains(out, manifest.DefaultTinyTeXVersion) {
+	if !strings.Contains(out, "luna") || !strings.Contains(out, runtime.Version()) || !strings.Contains(out, manifest.DefaultTinyTeXVersion) {
 		t.Fatalf("unexpected --version output: %q", out)
 	}
 

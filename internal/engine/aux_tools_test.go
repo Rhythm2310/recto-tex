@@ -24,7 +24,7 @@ func (s *spyRunner) Run(_ context.Context, spec proc.Spec) (proc.Result, error) 
 
 func TestBiberTriggerChangeGuardAndErrorParsing(t *testing.T) {
 	root := t.TempDir()
-	cacheDir := filepath.Join(root, ".recto", "cache", "h")
+	cacheDir := filepath.Join(root, ".luna", "cache", "h")
 	binDir := filepath.Join(t.TempDir(), "bin")
 	_ = os.MkdirAll(cacheDir, 0o750)
 	_ = os.MkdirAll(binDir, 0o750)
@@ -75,7 +75,7 @@ func TestBiberTriggerChangeGuardAndErrorParsing(t *testing.T) {
 
 func TestBibtexAndMakeindexTriggersAndChangeGuards(t *testing.T) {
 	root := t.TempDir()
-	cacheDir := filepath.Join(root, ".recto", "cache", "h")
+	cacheDir := filepath.Join(root, ".luna", "cache", "h")
 	binDir := filepath.Join(t.TempDir(), "bin")
 	_ = os.MkdirAll(cacheDir, 0o750)
 	_ = os.MkdirAll(binDir, 0o750)

@@ -50,7 +50,7 @@ func (s *Spinner) Start() {
 	if !s.theme.Interactive() {
 		if label != "" && label != s.lastLog {
 			s.lastLog = label
-			_, _ = fmt.Fprintf(s.theme.Out(), "%s recto: %s\n", s.theme.Mark(), label)
+			_, _ = fmt.Fprintf(s.theme.Out(), "%s luna: %s\n", s.theme.Mark(), label)
 		}
 		s.mu.Unlock()
 		return
@@ -74,7 +74,7 @@ func (s *Spinner) Update(label string) {
 	s.label = label
 	if s.running && !s.theme.Interactive() && label != "" && label != s.lastLog {
 		s.lastLog = label
-		_, _ = fmt.Fprintf(s.theme.Out(), "%s recto: %s\n", s.theme.Mark(), label)
+		_, _ = fmt.Fprintf(s.theme.Out(), "%s luna: %s\n", s.theme.Mark(), label)
 	}
 }
 
@@ -138,6 +138,6 @@ func (s *Spinner) drawFrame(frame string) {
 	s.mu.Unlock()
 
 	glyph := s.theme.Render(s.theme.Accent, frame)
-	line := fmt.Sprintf("\r\x1b[2K%s recto · %s · %.1fs", glyph, label, elapsed.Seconds())
+	line := fmt.Sprintf("\r\x1b[2K%s luna · %s · %.1fs", glyph, label, elapsed.Seconds())
 	_, _ = fmt.Fprint(s.theme.Out(), line)
 }

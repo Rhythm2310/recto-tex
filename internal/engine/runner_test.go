@@ -13,7 +13,7 @@ import (
 
 func TestBuildLuaLaTeXSpecFlagsAndIsolatedEnv(t *testing.T) {
 	root := t.TempDir()
-	cacheDir := filepath.Join(root, ".recto", "cache", "abc123")
+	cacheDir := filepath.Join(root, ".luna", "cache", "abc123")
 	binDir := filepath.Join(t.TempDir(), "tinytex", "bin", "x86_64-linux")
 	texmfVar := filepath.Join(t.TempDir(), "texmf-var")
 

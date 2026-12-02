@@ -1,6 +1,6 @@
-# Recto — Autonomous Coding Agent Playbook (`AGENTS.md`)
+# Luna — Autonomous Coding Agent Playbook (`AGENTS.md`)
 
-This document is the binding engineering contract for autonomous coding agents implementing **Recto** (`github.com/Rhythm2310/recto-tex`). Read `SPEC.md` completely before modifying code. Every architectural decision in `SPEC.md` is authoritative; do not invent alternative layouts, flags, schemas, or dependencies without explicit human approval.
+This document is the binding engineering contract for autonomous coding agents implementing **Luna** (`github.com/Rhythm2310/recto-tex`). Read `SPEC.md` completely before modifying code. Every architectural decision in `SPEC.md` is authoritative; do not invent alternative layouts, flags, schemas, or dependencies without explicit human approval.
 
 ---
 
@@ -8,9 +8,9 @@ This document is the binding engineering contract for autonomous coding agents i
 
 * **Module:** `github.com/Rhythm2310/recto-tex` (`go 1.24`, `CGO_ENABLED=0`).
 * **Strict Dependency Allowlist:** `spf13/cobra`, `charmbracelet/lipgloss`, `fsnotify/fsnotify`, `BurntSushi/toml`, `ulikunitz/xz`, `golang.org/x/sys`, `golang.org/x/term`. Do **not** add any other third-party packages.
-* **Clean Workspace Rule:** `recto build` must NEVER leave `.aux`, `.log`, `.fls`, `.toc`, `.out`, `.bbl`, `.bcf`, `.idx`, or `.blg` files in the user's source directory (except `.log` when `--keep-logs` is explicitly passed).
+* **Clean Workspace Rule:** `luna build` must NEVER leave `.aux`, `.log`, `.fls`, `.toc`, `.out`, `.bbl`, `.bcf`, `.idx`, or `.blg` files in the user's source directory (except `.log` when `--keep-logs` is explicitly passed).
 * **No Global Pollution Rule:** Managed TinyTeX lives strictly inside `DataDir/tinytex`. Never invoke `tlmgr path add` or alter user shell profiles.
-* **Always Compilable Mainline:** Every milestone ends with `go build ./cmd/recto` succeeding and `go test -race ./...` passing cleanly.
+* **Always Compilable Mainline:** Every milestone ends with `go build ./cmd/luna` succeeding and `go test -race ./...` passing cleanly.
 
 ---
 
@@ -19,21 +19,21 @@ This document is the binding engineering contract for autonomous coding agents i
 Execute epics strictly in numerical order. Do **not** begin Epic `N+1` until Epic `N` satisfies every item in its Verification Criteria and the Definition of Done (Section 4).
 
 ### Epic 1: Core Foundation, CLI Skeleton, Config & Process Control
-**Objective:** Establish the Go module, Cobra CLI skeleton, cross-platform path resolution, `recto.toml`/`recto.lock` schemas, adaptive UI theme, and rock-solid process-group runner.
+**Objective:** Establish the Go module, Cobra CLI skeleton, cross-platform path resolution, `luna.toml`/`luna.lock` schemas, adaptive UI theme, and rock-solid process-group runner.
 
 * **Packages to Implement:**
   * `pkg/manifest/types.go` (`ProjectConfig`, `Lockfile`, validation methods)
   * `internal/config/` (`paths.go`, `project.go`, `lockfile.go`)
   * `internal/proc/` (`proc.go`, `proc_unix.go`, `proc_windows.go`)
   * `internal/ui/` (`theme.go`, `spinner.go`, `progress.go`)
-  * `cmd/recto/` (`main.go`, `root.go`, stub subcommands returning clean unimplemented notices where needed)
+  * `cmd/luna/` (`main.go`, `root.go`, stub subcommands returning clean unimplemented notices where needed)
 * **Key Requirements:**
-  * `cmd/recto/main.go` binds `signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)` and translates typed errors into exact exit codes (`0, 1, 2, 3, 4, 130`).
+  * `cmd/luna/main.go` binds `signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)` and translates typed errors into exact exit codes (`0, 1, 2, 3, 4, 130`).
   * `internal/proc` kills entire process trees (parent + grandchildren) on `ctx.Done()` using `Setpgid` + `-pid` signals on Unix and Job Objects (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`) on Windows.
-  * `internal/ui` honors `NO_COLOR`, `RECTO_NO_COLOR`, `TERM=dumb`, and non-TTY detection automatically.
+  * `internal/ui` honors `NO_COLOR`, `LUNA_NO_COLOR`, `TERM=dumb`, and non-TTY detection automatically.
 * **Verification Gate:**
-  * Unit tests for XDG/macOS/Windows path resolution, `recto.toml`/`recto.lock` round-trip parsing, and `internal/proc` child-tree termination under context cancellation (must terminate sleeping child+grandchild in `<1s` with zero orphan processes).
-  * `go build ./cmd/recto && ./recto --version && go test -race ./...` passes.
+  * Unit tests for XDG/macOS/Windows path resolution, `luna.toml`/`luna.lock` round-trip parsing, and `internal/proc` child-tree termination under context cancellation (must terminate sleeping child+grandchild in `<1s` with zero orphan processes).
+  * `go build ./cmd/luna && ./luna --version && go test -race ./...` passes.
 
 ---
 
@@ -45,8 +45,8 @@ Execute epics strictly in numerical order. Do **not** begin Epic `N+1` until Epi
 * **Key Requirements:**
   * OS/Arch/libc detection covering `darwin/{amd64,arm64}`, `linux/{amd64,arm64}` (`glibc` + `musl`), `windows/{amd64,arm64}`.
   * Pure-Go extraction for `.tar.xz` (`ulikunitz/xz`), `.tar.gz`/`.tgz`, and `.zip` with path-traversal and symlink-escape rejection (`E0503`).
-  * Staging directory extraction + `.recto-ready` sentinel + atomic `os.Rename`, protected by OS file lock (`bootstrap.lock`).
-  * Existing TeX detection (`mode = managed | auto | system`, `RECTO_TEX_ROOT`, `--use-system-tex`), accurately flagging read-only system installations.
+  * Staging directory extraction + `.luna-ready` sentinel + atomic `os.Rename`, protected by OS file lock (`bootstrap.lock`).
+  * Existing TeX detection (`mode = managed | auto | system`, `LUNA_TEX_ROOT`, `--use-system-tex`), accurately flagging read-only system installations.
 * **Verification Gate:**
   * `httptest.NewServer` tests covering: happy-path `.tar.gz`, `.tar.xz`, and `.zip` bootstrap; SHA-256 mismatch rejection (`E0502`); transient HTTP 503 retry recovery; context cancellation cleanup (no leftover `.staging-*`); adversarial Zip-Slip/Tar-Slip/symlink-escape archive rejection (`E0503`); concurrent file-lock serialization test.
   * `go test -race ./...` passes.
@@ -73,39 +73,39 @@ Execute epics strictly in numerical order. Do **not** begin Epic `N+1` until Epi
 ---
 
 ### Epic 4: Smart Deterministic Multi-Pass Engine
-**Objective:** Implement isolated workspace management, SHA-256 convergence tracking, cycle detection, `biber`/`bibtex`/`makeindex` orchestration, and wire up `recto build`.
+**Objective:** Implement isolated workspace management, SHA-256 convergence tracking, cycle detection, `biber`/`bibtex`/`makeindex` orchestration, and wire up `luna build`.
 
 * **Packages to Implement:**
   * `internal/engine/` (`workspace.go`, `state.go`, `runner.go`, `bib.go`, `index.go`, `engine.go`)
-  * `cmd/recto/build.go` (full flag set wired to engine & renderer)
+  * `cmd/luna/build.go` (full flag set wired to engine & renderer)
 * **Key Requirements:**
-  * Deterministic `.recto/cache/<projectHash>/` isolation + pre-pass relative subdirectory skeleton mirroring (so `\include{chapters/ch1}` works cleanly).
+  * Deterministic `.luna/cache/<projectHash>/` isolation + pre-pass relative subdirectory skeleton mirroring (so `\include{chapters/ch1}` works cleanly).
   * Exact `lualatex` environment (`max_print_line=10000`, `TEXMFOUTPUT`, `TEXINPUTS`, `BIBINPUTS`, `BSTINPUTS`, `LUAINPUTS`, `TEXMFVAR`, `OSFONTDIR`) with `-no-shell-escape` by default.
   * SHA-256 content-addressable tracking of `.fls`-recorded auxiliary outputs + oscillation cycle detection (`E0402`) + hard pass ceiling (`E0401`).
   * Automatic `biber` (`.bcf`), `bibtex` (`.aux` `\bibdata`+`\citation`), and `makeindex` (`.idx`) orchestration with change guards so auxiliary tools never re-run needlessly.
   * Atomic temp-file + `os.Rename` promotion of final `.pdf` (and optional `.synctex.gz`, `.log`).
 * **Verification Gate:**
   * Mock-TeX shim integration tests covering: 1-pass simple build; 3-pass TOC convergence; `biblatex`+`biber` cycle; classic `bibtex` cycle; `makeindex` cycle; `\include{subdir/a}` skeleton mirroring; period-2 oscillation detection (`E0402`); `max_passes` cap (`E0401`); clean workspace assertion (zero stray aux files in source dir); `Ctrl+C` cancellation test.
-  * `go build ./cmd/recto && go test -race ./...` passes.
+  * `go build ./cmd/luna && go test -race ./...` passes.
 
 ---
 
 ### Epic 5: Tectonic-Style Auto-Package, Font Resolver & Lockfile
-**Objective:** Implement 3-tier missing package/font resolution, automatic `tlmgr install` + `luaotfload-tool --update`, seamless pass retry, cold-CI lockfile sync, and `recto pkg`.
+**Objective:** Implement 3-tier missing package/font resolution, automatic `tlmgr install` + `luaotfload-tool --update`, seamless pass retry, cold-CI lockfile sync, and `luna pkg`.
 
 * **Packages to Implement:**
   * `internal/resolver/` (`builtin_map.json`, `cache.go`, `search.go`, `installer.go`, `resolver.go`)
   * Wire resolver into `internal/engine/engine.go`
-  * `cmd/recto/pkg.go` (`install`, `remove`, `list`, `search`, `sync`, `update`)
+  * `cmd/luna/pkg.go` (`install`, `remove`, `list`, `search`, `sync`, `update`)
 * **Key Requirements:**
   * `builtin_map.json` includes >=250 curated common LaTeX `.sty`/`.cls`/`.def` files and OpenType font families.
   * `search.go` parses `tlmgr search --global --file` output using the exact scoring/disambiguation rules in `SPEC.md` §4.2 (excluding `doc/`, `collection-*`, `scheme-*`, platform-specific binaries).
   * Per-build deduplication map guarantees zero infinite install retries on non-existent packages.
   * Automatic `luaotfload-tool --update` triggered whenever a font package installs.
-  * Full `--offline` (`E0301`) and `--frozen` (`E0303`) enforcement, deterministic sorted `recto.lock` updates, and single-batch pre-pass lockfile hydration.
+  * Full `--offline` (`E0301`) and `--frozen` (`E0303`) enforcement, deterministic sorted `luna.lock` updates, and single-batch pre-pass lockfile hydration.
 * **Verification Gate:**
   * Table-driven disambiguation tests using `testdata/tlmgr/` fixtures.
-  * Mock-TeX integration tests: missing `.sty` auto-install + retry + lockfile write; missing `fontspec` font -> `tlmgr install` + `luaotfload-tool --update` + retry; unresolvable typo terminates after 1 attempt (`E0302`); `--offline` and `--frozen` fail fast with exact exit code `3`; cold CI `recto pkg sync` single-batch install verification.
+  * Mock-TeX integration tests: missing `.sty` auto-install + retry + lockfile write; missing `fontspec` font -> `tlmgr install` + `luaotfload-tool --update` + retry; unresolvable typo terminates after 1 attempt (`E0302`); `--offline` and `--frozen` fail fast with exact exit code `3`; cold CI `luna pkg sync` single-batch install verification.
   * `go test -race ./...` passes.
 
 ---
@@ -116,15 +116,15 @@ Execute epics strictly in numerical order. Do **not** begin Epic `N+1` until Epi
 * **Packages to Implement:**
   * `internal/watcher/` (`debounce.go`, `watcher.go`, `session.go`)
   * `internal/scaffold/` (`scaffold.go`, `templates/*`)
-  * `cmd/recto/watch.go`, `cmd/recto/init.go`, `cmd/recto/doctor.go`, `cmd/recto/clean.go`
+  * `cmd/luna/watch.go`, `cmd/luna/init.go`, `cmd/luna/doctor.go`, `cmd/luna/clean.go`
 * **Key Requirements:**
-  * Watcher ignores `.recto/`, `.git/`, output `.pdf`, `.synctex.gz`, editor swap files, and `.gitignore` patterns; dynamically registers `.fls` external dependencies; debounces bursts (`150ms`); cancels in-flight compilation immediately upon fresh save.
-  * `recto init` scaffolds `main.tex`, `references.bib`, `recto.toml`, `.gitignore`, and `.vscode/settings.json` across `article`, `report`, `thesis`, and `beamer` templates.
-  * `recto doctor` runs all 6 health checks cleanly, outputs readable status table or `--json`, and supports `--fix`.
-  * `recto clean` removes project cache safely with `--dry-run` and `--all`.
+  * Watcher ignores `.luna/`, `.git/`, output `.pdf`, `.synctex.gz`, editor swap files, and `.gitignore` patterns; dynamically registers `.fls` external dependencies; debounces bursts (`150ms`); cancels in-flight compilation immediately upon fresh save.
+  * `luna init` scaffolds `main.tex`, `references.bib`, `luna.toml`, `.gitignore`, and `.vscode/settings.json` across `article`, `report`, `thesis`, and `beamer` templates.
+  * `luna doctor` runs all 6 health checks cleanly, outputs readable status table or `--json`, and supports `--fix`.
+  * `luna clean` removes project cache safely with `--dry-run` and `--all`.
 * **Verification Gate:**
   * Debouncer burst-coalescing & cancel-on-new-save tests (deterministic virtual clock or tight race-safe synchronization—no flaky sleeps!).
-  * `init` scaffold tests verifying all 4 templates generate valid `recto.toml` and valid JSON `.vscode/settings.json`.
+  * `init` scaffold tests verifying all 4 templates generate valid `luna.toml` and valid JSON `.vscode/settings.json`.
   * `doctor` & `clean` tests against temporary workspaces and mock toolchains.
   * `go test -race ./...` passes.
 
@@ -149,7 +149,7 @@ Execute epics strictly in numerical order. Do **not** begin Epic `N+1` until Epi
 
 ### 3.1 Idiomatic Go & Error Handling
 * **Always wrap errors with context:** Use `fmt.Errorf("<pkg>: <operation> %s: %w", subject, err)` so root causes stay inspectable via `errors.Is` and `errors.As`.
-* **Typed Domain Errors:** Define exported sentinel/typed errors (`ErrCompilationFailed`, `ErrOffline`, `ErrFrozenLockfile`, `ErrOscillation`, `ErrChecksumMismatch`, `ErrPathTraversal`) so `cmd/recto/main.go` maps exit codes deterministically—never match error strings with `strings.Contains` in production control flow.
+* **Typed Domain Errors:** Define exported sentinel/typed errors (`ErrCompilationFailed`, `ErrOffline`, `ErrFrozenLockfile`, `ErrOscillation`, `ErrChecksumMismatch`, `ErrPathTraversal`) so `cmd/luna/main.go` maps exit codes deterministically—never match error strings with `strings.Contains` in production control flow.
 * **No Silent Swallowing:** Every `Close()` on writable files MUST check its error (especially atomic PDF promotion and archive extraction). Never ignore `err` with `_` unless explicitly documented why it is harmless (e.g., best-effort `os.Remove` during error cleanup).
 * **No Panics:** Application code must never call `panic` on user input, corrupted TeX logs, or network failures.
 
@@ -167,10 +167,10 @@ Execute epics strictly in numerical order. Do **not** begin Epic `N+1` until Epi
 ### 3.3 Cross-Platform Path & Filesystem Hygiene
 * **OS Paths vs Logical Paths:**
   * Use `path/filepath` strictly for local OS filesystem operations.
-  * Use `path` (always forward slashes) for URLs, `.tar`/`.zip` internal entry names, `.fls` normalized keys, and `recto.lock` portable keys.
-* **Spaces & Unicode in Paths:** Never concatenate shell command strings or invoke `/bin/sh -c` / `cmd /C`. Always pass argument slices directly to `exec.CommandContext`. Ensure Windows paths containing spaces (e.g., `C:\Users\Jane Doe\AppData\Local\recto`) work end-to-end without quoting bugs.
+  * Use `path` (always forward slashes) for URLs, `.tar`/`.zip` internal entry names, `.fls` normalized keys, and `luna.lock` portable keys.
+* **Spaces & Unicode in Paths:** Never concatenate shell command strings or invoke `/bin/sh -c` / `cmd /C`. Always pass argument slices directly to `exec.CommandContext`. Ensure Windows paths containing spaces (e.g., `C:\Users\Jane Doe\AppData\Local\luna`) work end-to-end without quoting bugs.
 * **Environment Path Lists:** Always join `TEXINPUTS`, `BIBINPUTS`, `BSTINPUTS`, `LUAINPUTS`, and `PATH` using `string(os.PathListSeparator)` (`:` on Unix, `;` on Windows) and preserve the trailing separator required by Kpathsea.
-* **Atomic Writes:** Every persistent file write (`.pdf`, `.synctex.gz`, `recto.lock`, `pkg-index.json`, `.recto-ready`) MUST write to a sibling temp file in the same directory and atomically `os.Rename` (handling Windows target-exists semantics cleanly).
+* **Atomic Writes:** Every persistent file write (`.pdf`, `.synctex.gz`, `luna.lock`, `pkg-index.json`, `.luna-ready`) MUST write to a sibling temp file in the same directory and atomically `os.Rename` (handling Windows target-exists semantics cleanly).
 
 ### 3.4 Parser & Resolver Discipline
 * **Ban on Brittle Regex-Only Hacks:** Do NOT implement log parsing or file-stack extraction with single multiline regular expressions. You MUST implement the three-pass FSM (`unwrap.go` -> `filestack.go` -> `parser.go`) specified in `SPEC.md` §5.1.
@@ -192,10 +192,10 @@ An autonomous agent MUST verify and pass **every** checklist item below before d
 - [ ] **Zero Unapproved Dependencies:** `go.mod` contains only dependencies listed in `SPEC.md` §1.1 (`go mod tidy` produces zero diff).
 - [ ] **Clean Compilation Across All OS Targets:**
   ```bash
-  CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build ./cmd/recto
-  CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build ./cmd/recto
-  CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build ./cmd/recto
-  CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./cmd/recto
+  CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build ./cmd/luna
+  CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build ./cmd/luna
+  CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build ./cmd/luna
+  CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./cmd/luna
   ```
 - [ ] **Race-Free Test Suite:** `go test -race -count=1 ./...` passes 100% with zero skipped failures and zero flaky timing dependencies.
 - [ ] **Static Analysis Clean:** `go vet ./...` (and `golangci-lint run` when installed) reports zero warnings.

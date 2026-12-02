@@ -186,7 +186,7 @@ func (tw *TreeWatcher) addDirWatch(dir string) error {
 
 // ParseFLSInputs extracts non-TeX-tree INPUT file paths from a TeX .fls file.
 func ParseFLSInputs(flsPath, projectRoot, texRoot string) []string {
-	// #nosec G304 -- flsPath is inside Recto's isolated CacheDir.
+	// #nosec G304 -- flsPath is inside Luna's isolated CacheDir.
 	raw, err := os.ReadFile(filepath.Clean(flsPath))
 	if err != nil {
 		return nil
@@ -227,7 +227,7 @@ func ParseFLSInputs(flsPath, projectRoot, texRoot string) []string {
 		if cleanTexRoot != "" && isUnderDir(cleanTexRoot, p) {
 			continue
 		}
-		if strings.Contains(slash, "/.recto/") {
+		if strings.Contains(slash, "/.luna/") {
 			continue
 		}
 		if !seen[p] {

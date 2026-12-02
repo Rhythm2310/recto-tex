@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 $Sha = (git rev-parse $Sha).Trim()
 
 $headers = @{
-    "User-Agent" = "recto-actions-watcher"
+    "User-Agent" = "luna-actions-watcher"
     "Accept"     = "application/vnd.github+json"
 }
 

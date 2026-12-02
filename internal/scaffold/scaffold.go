@@ -1,4 +1,4 @@
-// Package scaffold generates idiomatic LuaLaTeX starter workspaces for `recto init`.
+// Package scaffold generates idiomatic LuaLaTeX starter workspaces for `luna init`.
 package scaffold
 
 import (
@@ -21,7 +21,7 @@ var validTemplates = map[string]string{
 	"beamer":  "templates/beamer.tex",
 }
 
-// Options configures `recto init` workspace scaffolding.
+// Options configures `luna init` workspace scaffolding.
 type Options struct {
 	Dir      string
 	Template string
@@ -69,7 +69,7 @@ func Generate(opts Options) (Result, error) {
 	}{
 		{rel: "main.tex", src: texTemplatePath},
 		{rel: "references.bib", src: "templates/references.bib"},
-		{rel: "recto.toml", src: "templates/recto.toml"},
+		{rel: "luna.toml", src: "templates/luna.toml"},
 		{rel: ".gitignore", src: "templates/gitignore"},
 		{rel: filepath.Join(".vscode", "settings.json"), src: "templates/vscode_settings.json", skip: opts.NoVSCode},
 	}

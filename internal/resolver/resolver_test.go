@@ -59,7 +59,7 @@ func TestResolverMissingStyAndFontUpdatesLockfileAndDeduplicates(t *testing.T) {
 		Runner:      runner,
 	})
 
-	// 1. Missing tikz.sty -> Tier 1 pgf -> install + write recto.lock
+	// 1. Missing tikz.sty -> Tier 1 pgf -> install + write luna.lock
 	installed, retry, err := res.ResolveMissing(context.Background(), tc, []texlog.MissingResource{
 		{Kind: texlog.MissingFile, Target: "tikz.sty"},
 	})
@@ -83,13 +83,13 @@ func TestResolverMissingStyAndFontUpdatesLockfileAndDeduplicates(t *testing.T) {
 		t.Fatalf("ResolveMissing(font) = (%v, %v, %v)", installedF, retryF, errF)
 	}
 
-	// Verify recto.lock sorted and recorded both packages
-	lf, ok, err := config.LoadLockfile(filepath.Join(projRoot, "recto.lock"))
+	// Verify luna.lock sorted and recorded both packages
+	lf, ok, err := config.LoadLockfile(filepath.Join(projRoot, "luna.lock"))
 	if err != nil || !ok {
 		t.Fatalf("LoadLockfile() = (%v, %v)", ok, err)
 	}
 	if len(lf.Packages) != 2 || lf.Packages[0].Name != "libertinus-fonts" || !lf.Packages[0].Font || lf.Packages[1].Name != "pgf" {
-		t.Fatalf("unexpected recto.lock packages: %+v", lf.Packages)
+		t.Fatalf("unexpected luna.lock packages: %+v", lf.Packages)
 	}
 }
 
@@ -109,12 +109,12 @@ func TestResolverOfflineFrozenAndUnresolvableErrors(t *testing.T) {
 	_, _, err := offlineRes.ResolveMissing(context.Background(), tc, []texlog.MissingResource{
 		{Kind: texlog.MissingFile, Target: "tikz.sty"},
 	})
-	if !errors.Is(err, manifest.ErrOffline) || !strings.Contains(err.Error(), "recto pkg install pgf") {
+	if !errors.Is(err, manifest.ErrOffline) || !strings.Contains(err.Error(), "luna pkg install pgf") {
 		t.Fatalf("expected ErrOffline with install hint, got %v", err)
 	}
 
-	// Frozen mode fails with ErrFrozenLockfile when package is absent from recto.lock
-	_ = config.SaveLockfile(filepath.Join(projRoot, "recto.lock"), manifest.DefaultLockfile())
+	// Frozen mode fails with ErrFrozenLockfile when package is absent from luna.lock
+	_ = config.SaveLockfile(filepath.Join(projRoot, "luna.lock"), manifest.DefaultLockfile())
 	frozenRes := resolver.New(resolver.Options{
 		ProjectRoot: projRoot,
 		Runner:      runner,
@@ -148,7 +148,7 @@ func TestResolverColdCISyncLockfileSingleBatch(t *testing.T) {
 		{Name: "biblatex", Revision: 2, Reason: "biblatex.sty", Font: false},
 		{Name: "libertinus-fonts", Revision: 3, Reason: "font:Libertinus Serif", Font: true},
 	}
-	if err := config.SaveLockfile(filepath.Join(projRoot, "recto.lock"), lf); err != nil {
+	if err := config.SaveLockfile(filepath.Join(projRoot, "luna.lock"), lf); err != nil {
 		t.Fatal(err)
 	}
 

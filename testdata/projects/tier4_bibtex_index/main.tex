@@ -1,0 +1,32 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage{makeidx}
+\usepackage{hyperref}
+
+\makeindex
+
+\title{Tier 4: Classic BibTeX, MakeIndex, and Cross-References}
+\author{Luna E2E Suite}
+\date{2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Indexed Foundations}\label{sec:foundations}
+Classical typesetting relies on BibTeX\index{BibTeX} and MakeIndex\index{MakeIndex!multi-pass}
+as analyzed by Lamport~\cite{lamport1994latex} and Mittelbach~\cite{mittelbach2004companion}.
+Look ahead to Section~\ref{sec:algorithms} for citation clustering.
+
+\section{Deterministic Indexing}\label{sec:algorithms}
+Luna detects \texttt{.idx} outputs\index{LuaLaTeX!index generation} alongside \texttt{\textbackslash bibdata} and \texttt{\textbackslash citation}
+entries in \texttt{.aux} files~\cite{lamport1994latex} without leaving build detritus in the workspace.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\clearpage
+\printindex
+
+\end{document}

@@ -1,0 +1,43 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{luacode}
+\usepackage{booktabs}
+
+\title{Tier 5: Procedural LuaTeX Scripting and Unicode Math}
+\author{Luna E2E Suite}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\section{Embedded Lua Table Generation}
+The table below is computed dynamically at compile time using Lua inside LuaLaTeX
+(Unicode symbols: $\alpha + \beta \le \gamma$, em-dash---verified):
+
+\begin{luacode*}
+function emit_fib_rows()
+  local a, b = 0, 1
+  for i = 1, 8 do
+    local parity = (a % 2 == 0) and "even" or "odd"
+    tex.sprint(string.format("%d & %d & %d & %s \\\\", i, a, i * i, parity))
+    a, b = b, a + b
+  end
+end
+\end{luacode*}
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$n$ & $F_n$ (Fibonacci) & $n^2$ & Parity \\
+\midrule
+\directlua{emit_fib_rows()}
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Direct Lua Evaluation}
+Sum of first 100 integers computed inline via \texttt{\textbackslash directlua}:
+$\sum_{k=1}^{100} k = \directlua{local s=0; for i=1,100 do s=s+i end; tex.print(s)}$.
+
+\end{document}

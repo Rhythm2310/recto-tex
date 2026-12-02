@@ -19,7 +19,7 @@ func TestIgnoreFilterDefaultsGitignoreAndWatchConfig(t *testing.T) {
 	})
 
 	ignored := []string{
-		filepath.Join(root, ".recto", "cache", "abc", "main.aux"),
+		filepath.Join(root, ".luna", "cache", "abc", "main.aux"),
 		filepath.Join(root, ".git", "index"),
 		filepath.Join(root, "main.pdf"),
 		filepath.Join(root, "main.synctex.gz"),
