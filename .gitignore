@@ -1,0 +1,6 @@
+/recto
+/recto.exe
+*.test
+*.out
+.recto/
+.DS_Store
