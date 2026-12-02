@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - uses: golangci/golangci-lint-action@v7
+        with:
+          version: latest
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        go: ["1.24", "1.26"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+      - name: Run unit and mock integration tests
+        run: go test -race -count=1 ./...
+      - name: Verify CGO-free build
+        shell: bash
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          out="recto"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            out="recto.exe"
+          fi
+          go build -trimpath -o "$out" ./cmd/recto
+          ./"$out" --version
+      - name: Upload compiled binary
+        if: matrix.go == '1.26'
+        uses: actions/upload-artifact@v4
+        with:
+          name: recto-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            recto
+            recto.exe
+          if-no-files-found: ignore
+
+  cross-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - name: Cross-compile all release targets
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p dist
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
+            GOOS="${target%/*}"
+            GOARCH="${target#*/}"
+            ext=""
+            if [ "$GOOS" = "windows" ]; then
+              ext=".exe"
+            fi
+            echo "Building $GOOS/$GOARCH..."
+            GOOS="$GOOS" GOARCH="$GOARCH" go build -trimpath -o "dist/recto-${GOOS}-${GOARCH}${ext}" ./cmd/recto
+          done
+      - name: Upload cross-compiled binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: recto-cross-binaries
+          path: dist/
+
+  e2e-real-tinytex:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('**/*_e2e_test.go') != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - name: Cache managed TinyTeX
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/recto-e2e-home
+          key: tinytex-${{ runner.os }}-v2026.12
+      - name: Run real TinyTeX end-to-end suite
+        env:
+          RECTO_HOME: ${{ runner.temp }}/recto-e2e-home
+          RECTO_E2E: "1"
+        run: go test -v -tags=e2e -timeout=10m ./internal/engine/... ./cmd/recto/...
