@@ -1,0 +1,14 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+LaTeX Font Info:    (Font)              loading font info (10pt).
+
+Overfull \hbox (12.45pt too wide) in paragraph at lines 42--45
+[]\TU/lmr/m/n/10 Very long unbreakable word
+
+Underfull \vbox (badness 10000) has occurred while \output is active
+
+Overfull \hbox (0.40pt too wide) in paragraph at lines 50--52
+[1] [2]
+)
+Output written on main.pdf (2 pages, 15200 bytes).
+Transcript written on main.log.

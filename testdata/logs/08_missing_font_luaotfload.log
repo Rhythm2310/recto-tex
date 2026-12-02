@@ -1,0 +1,9 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+luaotfload | db : Font not found: FiraSans-Regular.otf
+! Font \TU/FiraSans(0)/m/n/10=FiraSans at 10pt not loadable: metric data not found or bad.
+<to be read again> 
+                   relax 
+l.11 \fontspec{FiraSans}
+                        
+!  ==> Fatal error occurred, no output PDF file produced!

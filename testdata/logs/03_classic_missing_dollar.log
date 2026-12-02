@@ -1,0 +1,12 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+(./sections/math.tex
+! Missing $ inserted.
+<inserted text> 
+                $
+l.15 The variable x_i
+                      is scalar.
+I've inserted a begin-math/end-math symbol since I think
+you left one out.
+)
+!  ==> Fatal error occurred, no output PDF file produced!

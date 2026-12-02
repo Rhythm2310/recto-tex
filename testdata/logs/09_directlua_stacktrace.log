@@ -1,0 +1,8 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+! LuaTeX error [\directlua]:4: attempt to index a nil value (global 'foo')
+stack traceback:
+	[\directlua]:4: in main chunk.
+l.14 \directlua{local x = foo.bar}
+                                  
+!  ==> Fatal error occurred, no output PDF file produced!

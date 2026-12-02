@@ -1,0 +1,7 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+./main.tex:19: LaTeX Error: Environment tikzpicture undefined.
+
+l.19 \begin{tikzpicture}
+                        
+!  ==> Fatal error occurred, no output PDF file produced!

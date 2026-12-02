@@ -1,0 +1,19 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+
+LaTeX Warning: Reference `fig:arch' on page 3 undefined on input line 42.
+
+Package biblatex Warning: Please (re)run Biber on the file:
+(biblatex)                main
+(biblatex)                and rerun LaTeX afterwards.
+
+Package rerunfilecheck Warning: File `main.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use the function `hyperref@true@rerun'.
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+[1] [2] [3]
+)
+Output written on main.pdf (3 pages, 44210 bytes).
+Transcript written on main.log.

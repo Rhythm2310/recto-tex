@@ -1,0 +1,11 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+
+! LaTeX Error: File `scrartcl.cls' not found.
+
+Type X to quit or <RETURN> to proceed,
+or enter new name. (Default extension: cls)
+
+l.1 \documentclass{scrartcl}
+                            
+!  ==> Fatal error occurred, no output PDF file produced!

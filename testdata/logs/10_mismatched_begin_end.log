@@ -1,0 +1,11 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+./main.tex:22: LaTeX Error: \begin{align} on input line 18 ended by \end{equation}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.22 \end{equation}
+                   
+!  ==> Fatal error occurred, no output PDF file produced!

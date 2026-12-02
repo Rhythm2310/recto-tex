@@ -1,0 +1,11 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+(./chapters/introduction.tex
+./chapters/introduction.tex:24: Undefined control sequence.
+l.24 In particular, \textblod
+                             {micro-typography} elevates readability
+The control sequence at the end of the top line
+of your error message was never \def'ed.
+)
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on main.log.

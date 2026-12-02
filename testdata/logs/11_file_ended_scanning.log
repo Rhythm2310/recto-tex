@@ -1,0 +1,10 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+Runaway argument?
+{unclosed bold text 
+! File ended while scanning use of \textbf.
+<inserted text> 
+                \par 
+<*> ./main.tex
+              
+!  ==> Fatal error occurred, no output PDF file produced!

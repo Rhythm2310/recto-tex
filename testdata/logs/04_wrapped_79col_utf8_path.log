@@ -1,0 +1,9 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+(./chapters/very-long-directory-name-for-testing-wrapping-across-column-79/sect
+ion.tex
+! Undefined control sequence.
+l.7 Prefix text a——————————————————————————————————————————————————————————————
+— \badmacro{x}
+)
+!  ==> Fatal error occurred, no output PDF file produced!

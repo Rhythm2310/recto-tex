@@ -1,0 +1,6 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+! I can't find file `chapters/missing.tex'.
+l.9 \input{chapters/missing.tex}
+                                
+!  ==> Fatal error occurred, no output PDF file produced!

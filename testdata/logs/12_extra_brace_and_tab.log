@@ -1,0 +1,9 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+./main.tex:10: Extra }, or forgotten $.
+l.10 hello}
+           
+./main.tex:12: Misplaced alignment tab character &.
+l.12 A & B
+          
+!  ==> Fatal error occurred, no output PDF file produced!

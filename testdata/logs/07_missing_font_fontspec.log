@@ -1,0 +1,10 @@
+This is LuaHBTeX, Version 1.18.0 (TeX Live 2026)
+(./main.tex
+! Package fontspec Error: The font "Libertinus Serif" cannot be found.
+
+For immediate help type H <return>.
+ ...                                              
+                                                  
+l.8 \setmainfont{Libertinus Serif}
+                                  
+!  ==> Fatal error occurred, no output PDF file produced!
