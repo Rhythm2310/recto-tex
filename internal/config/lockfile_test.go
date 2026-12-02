@@ -26,7 +26,8 @@ func TestSaveAndLoadLockfileSortsAndPreservesHeader(t *testing.T) {
 		t.Fatalf("SaveLockfile() error: %v", err)
 	}
 
-	raw, err := os.ReadFile(lockPath)
+	// #nosec G304 -- lockPath is inside t.TempDir().
+	raw, err := os.ReadFile(filepath.Clean(lockPath))
 	if err != nil {
 		t.Fatal(err)
 	}

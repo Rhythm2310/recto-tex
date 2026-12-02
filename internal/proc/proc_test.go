@@ -30,7 +30,7 @@ func TestHelperProcess(t *testing.T) {
 		os.Exit(7)
 	case "parent":
 		pidFile := os.Getenv("RECTO_GRANDCHILD_PID_FILE")
-		// #nosec G204 -- TestHelperProcess re-invokes the test binary itself.
+		// #nosec G204,G702 -- TestHelperProcess re-invokes the test binary itself.
 		cmd := exec.Command(os.Args[0], "-test.run=TestHelperProcess")
 		cmd.Env = append(os.Environ(), "GO_WANT_HELPER_PROCESS=1", "RECTO_HELPER_MODE=grandchild", "RECTO_GRANDCHILD_PID_FILE="+pidFile)
 		if err := cmd.Start(); err != nil {
@@ -41,7 +41,8 @@ func TestHelperProcess(t *testing.T) {
 		os.Exit(0)
 	case "grandchild":
 		pidFile := os.Getenv("RECTO_GRANDCHILD_PID_FILE")
-		if err := os.WriteFile(pidFile, []byte(strconv.Itoa(os.Getpid())), 0o600); err != nil {
+		// #nosec G703 -- pidFile is created inside t.TempDir() by the test.
+		if err := os.WriteFile(filepath.Clean(pidFile), []byte(strconv.Itoa(os.Getpid())), 0o600); err != nil {
 			os.Exit(3)
 		}
 		time.Sleep(60 * time.Second)
@@ -69,7 +70,7 @@ func helperSpec(dir, mode string, extraEnv []string, extraArgs ...string) proc.S
 
 func TestOSRunnerCapturesOutputAndExitCode(t *testing.T) {
 	dirWithSpace := filepath.Join(t.TempDir(), "dir with spaces")
-	if err := os.MkdirAll(dirWithSpace, 0o755); err != nil {
+	if err := os.MkdirAll(dirWithSpace, 0o750); err != nil {
 		t.Fatal(err)
 	}
 
@@ -127,7 +128,8 @@ func TestOSRunnerKillsProcessTreeOnCancel(t *testing.T) {
 	var grandchildPID int
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {
-		data, err := os.ReadFile(pidFile)
+		// #nosec G304 -- pidFile is created inside t.TempDir() by the test.
+		data, err := os.ReadFile(filepath.Clean(pidFile))
 		if err == nil && len(strings.TrimSpace(string(data))) > 0 {
 			pid, convErr := strconv.Atoi(strings.TrimSpace(string(data)))
 			if convErr == nil && pid > 0 {
