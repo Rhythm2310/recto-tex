@@ -1,7 +1,7 @@
 param(
     [string]$Repo = "Rhythm2310/recto-tex",
     [string]$Sha = "HEAD",
-    [int]$PollSeconds = 5,
+    [int]$PollSeconds = 20,
     [int]$TimeoutSeconds = 900
 )
 
@@ -19,6 +19,9 @@ if ([string]::IsNullOrWhiteSpace($token)) {
 }
 if (-not [string]::IsNullOrWhiteSpace($token)) {
     $headers["Authorization"] = "Bearer $token"
+    if ($PSBoundParameters.ContainsKey("PollSeconds") -eq $false) {
+        $PollSeconds = 5
+    }
 }
 
 function Log-Line {
@@ -27,12 +30,29 @@ function Log-Line {
     [Console]::Out.Flush()
 }
 
-Log-Line "Watching GitHub Actions for $Repo @ $Sha ..."
+function Invoke-GitHubGet {
+    param([string]$Uri)
+    while ($true) {
+        try {
+            return Invoke-RestMethod -Uri $Uri -Headers $headers
+        } catch {
+            $resp = $_.Exception.Response
+            if ($resp -and ([int]$resp.StatusCode -eq 403 -or [int]$resp.StatusCode -eq 429)) {
+                Log-Line "Rate-limited by GitHub API (HTTP $([int]$resp.StatusCode)); backing off 30s (set GITHUB_TOKEN/GH_TOKEN for 5,000 req/hr)..."
+                Start-Sleep -Seconds 30
+                continue
+            }
+            throw
+        }
+    }
+}
+
+Log-Line "Watching GitHub Actions for $Repo @ $Sha (poll=${PollSeconds}s) ..."
 $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
 $run = $null
 
 while ((Get-Date) -lt $deadline) {
-    $runsResp = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/actions/runs?head_sha=$Sha&per_page=10" -Headers $headers
+    $runsResp = Invoke-GitHubGet -Uri "https://api.github.com/repos/$Repo/actions/runs?head_sha=$Sha&per_page=10"
     if ($runsResp.workflow_runs -and $runsResp.workflow_runs.Count -gt 0) {
         $run = $runsResp.workflow_runs[0]
         break
@@ -62,7 +82,7 @@ function Show-JobFailureDetails {
     }
 
     try {
-        $annResp = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/check-runs/$($Job.id)/annotations" -Headers $headers
+        $annResp = Invoke-GitHubGet -Uri "https://api.github.com/repos/$Repo/check-runs/$($Job.id)/annotations"
         foreach ($a in $annResp) {
             Log-Line "  [$($a.annotation_level)] $($a.path):$($a.start_line): $($a.message)"
         }
@@ -72,7 +92,7 @@ function Show-JobFailureDetails {
 
     if (-not [string]::IsNullOrWhiteSpace($token)) {
         try {
-            $logText = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/actions/jobs/$($Job.id)/logs" -Headers $headers
+            $logText = Invoke-GitHubGet -Uri "https://api.github.com/repos/$Repo/actions/jobs/$($Job.id)/logs"
             $lines = $logText -split "`r?`n"
             $tail = $lines | Select-Object -Last 120
             Log-Line "--- Last 120 log lines ---"
@@ -86,10 +106,17 @@ function Show-JobFailureDetails {
 }
 
 while ((Get-Date) -lt $deadline) {
-    $run = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/actions/runs/$($run.id)" -Headers $headers
-    $jobsResp = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/actions/runs/$($run.id)/jobs?per_page=100" -Headers $headers
+    $jobsResp = Invoke-GitHubGet -Uri "https://api.github.com/repos/$Repo/actions/runs/$($run.id)/jobs?per_page=100"
 
+    $allCompleted = ($jobsResp.jobs.Count -gt 0)
+    $anyFailure = $false
     foreach ($job in $jobsResp.jobs) {
+        if ($job.status -ne "completed") {
+            $allCompleted = $false
+        }
+        if ($job.conclusion -and $job.conclusion -ne "success" -and $job.conclusion -ne "skipped") {
+            $anyFailure = $true
+        }
         $stateKey = "$($job.status):$($job.conclusion)"
         if ($seenJobStates[$job.id] -ne $stateKey) {
             $seenJobStates[$job.id] = $stateKey
@@ -102,16 +129,19 @@ while ((Get-Date) -lt $deadline) {
         }
     }
 
-    if ($run.status -eq "completed") {
-        if ($run.conclusion -ne "success" -and $jobsResp.jobs.Count -eq 0) {
-            Log-Line "ERROR: Workflow failed before creating any jobs (likely invalid workflow YAML). Inspect $($run.html_url)"
+    if ($allCompleted -or $jobsResp.jobs.Count -eq 0) {
+        $run = Invoke-GitHubGet -Uri "https://api.github.com/repos/$Repo/actions/runs/$($run.id)"
+        if ($run.status -eq "completed") {
+            if ($run.conclusion -ne "success" -and $jobsResp.jobs.Count -eq 0) {
+                Log-Line "ERROR: Workflow failed before creating any jobs (likely invalid workflow YAML). Inspect $($run.html_url)"
+            }
+            Log-Line ""
+            Log-Line "Workflow completed with conclusion: $($run.conclusion) ($($run.html_url))"
+            if ($run.conclusion -eq "success" -and -not $anyFailure) {
+                exit 0
+            }
+            exit 1
         }
-        Log-Line ""
-        Log-Line "Workflow completed with conclusion: $($run.conclusion) ($($run.html_url))"
-        if ($run.conclusion -eq "success") {
-            exit 0
-        }
-        exit 1
     }
 
     Start-Sleep -Seconds $PollSeconds

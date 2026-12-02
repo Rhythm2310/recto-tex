@@ -58,6 +58,7 @@ func (r *OSRunner) Run(ctx context.Context, spec Spec) (Result, error) {
 	}
 
 	start := time.Now()
+	// #nosec G204 -- spec.Path and spec.Args are executed directly without a shell.
 	cmd := exec.CommandContext(ctx, spec.Path, spec.Args...)
 	cmd.Dir = spec.Dir
 	if spec.Env != nil {

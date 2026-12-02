@@ -23,13 +23,14 @@ func TestHelperProcess(t *testing.T) {
 	mode := os.Getenv("RECTO_HELPER_MODE")
 	switch mode {
 	case "echo":
-		fmt.Fprintln(os.Stdout, strings.Join(os.Args[len(os.Args)-2:], "|"))
-		fmt.Fprintln(os.Stderr, "err-line")
+		_, _ = fmt.Fprintln(os.Stdout, strings.Join(os.Args[len(os.Args)-2:], "|"))
+		_, _ = fmt.Fprintln(os.Stderr, "err-line")
 		os.Exit(0)
 	case "exit7":
 		os.Exit(7)
 	case "parent":
 		pidFile := os.Getenv("RECTO_GRANDCHILD_PID_FILE")
+		// #nosec G204 -- TestHelperProcess re-invokes the test binary itself.
 		cmd := exec.Command(os.Args[0], "-test.run=TestHelperProcess")
 		cmd.Env = append(os.Environ(), "GO_WANT_HELPER_PROCESS=1", "RECTO_HELPER_MODE=grandchild", "RECTO_GRANDCHILD_PID_FILE="+pidFile)
 		if err := cmd.Start(); err != nil {
@@ -40,7 +41,7 @@ func TestHelperProcess(t *testing.T) {
 		os.Exit(0)
 	case "grandchild":
 		pidFile := os.Getenv("RECTO_GRANDCHILD_PID_FILE")
-		if err := os.WriteFile(pidFile, []byte(strconv.Itoa(os.Getpid())), 0o644); err != nil {
+		if err := os.WriteFile(pidFile, []byte(strconv.Itoa(os.Getpid())), 0o600); err != nil {
 			os.Exit(3)
 		}
 		time.Sleep(60 * time.Second)

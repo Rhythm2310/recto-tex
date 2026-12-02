@@ -72,7 +72,7 @@ func TestLoadLockfileMissingAndMalformed(t *testing.T) {
 	}
 
 	badPath := filepath.Join(dir, "bad.lock")
-	if err := os.WriteFile(badPath, []byte("schema = \"not-an-int\"\n"), 0o644); err != nil {
+	if err := os.WriteFile(badPath, []byte("schema = \"not-an-int\"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	_, _, err = config.LoadLockfile(badPath)

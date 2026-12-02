@@ -14,7 +14,7 @@ import (
 func TestDiscoverProjectRootAndLoadProject(t *testing.T) {
 	root := t.TempDir()
 	sub := filepath.Join(root, "chapters", "sec1")
-	if err := os.MkdirAll(sub, 0o755); err != nil {
+	if err := os.MkdirAll(sub, 0o750); err != nil {
 		t.Fatal(err)
 	}
 
@@ -48,7 +48,7 @@ extra = ["microtype", "booktabs"]
 debounce_ms = 250
 ignore = ["dist/**"]
 `
-	if err := os.WriteFile(filepath.Join(root, "recto.toml"), []byte(tomlBody), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "recto.toml"), []byte(tomlBody), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -97,7 +97,7 @@ func TestLoadProjectDefaultsAndValidationErrors(t *testing.T) {
 
 	// Unknown TOML key must fail validation
 	badToml := filepath.Join(emptyDir, "bad.toml")
-	if err := os.WriteFile(badToml, []byte("schema = 1\nunknown_field = true\n"), 0o644); err != nil {
+	if err := os.WriteFile(badToml, []byte("schema = 1\nunknown_field = true\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	_, err = config.LoadProject(config.LoadOptions{WorkDir: emptyDir, ConfigPath: badToml})
@@ -131,13 +131,13 @@ func TestResolveEntryPrecedence(t *testing.T) {
 	altTex := filepath.Join(dir, "alt.tex")
 	includeTex := filepath.Join(dir, "chapter.tex")
 
-	if err := os.WriteFile(mainTex, []byte(`\documentclass{article}`), 0o644); err != nil {
+	if err := os.WriteFile(mainTex, []byte(`\documentclass{article}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(altTex, []byte(`\documentclass{report}`), 0o644); err != nil {
+	if err := os.WriteFile(altTex, []byte(`\documentclass{report}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(includeTex, []byte(`\section{Intro}`), 0o644); err != nil {
+	if err := os.WriteFile(includeTex, []byte(`\section{Intro}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 

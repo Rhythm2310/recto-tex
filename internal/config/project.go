@@ -124,7 +124,8 @@ func LoadProject(opts LoadOptions) (LoadedProject, error) {
 }
 
 func decodeProjectTOML(path string, dst *manifest.ProjectConfig) error {
-	data, err := os.ReadFile(path)
+	// #nosec G304 -- reads explicit or discovered recto.toml path.
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return manifest.WrapCode(manifest.ErrInvalidConfig, fmt.Sprintf("read config %s", path), err)
 	}
@@ -187,7 +188,8 @@ func ResolveEntry(projectRoot, workDir, explicitArg string, cfg manifest.Project
 			continue
 		}
 		full := filepath.Join(workDir, entry.Name())
-		content, err := os.ReadFile(full)
+		// #nosec G304 -- reads .tex candidate in the resolved project working directory.
+		content, err := os.ReadFile(filepath.Clean(full))
 		if err != nil {
 			continue
 		}
@@ -221,7 +223,7 @@ func fileExists(path string) bool {
 
 func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
 	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return fmt.Errorf("config: create directory %s: %w", dir, err)
 	}
 

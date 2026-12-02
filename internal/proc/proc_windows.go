@@ -99,6 +99,7 @@ func (s *windowsSupervisor) terminateTree() error {
 
 	if pid > 0 {
 		// Fallback when Job Object creation or attachment is blocked by a nested environment.
+		// #nosec G204 -- pid is an integer process ID passed directly without shell expansion.
 		return exec.Command("taskkill", "/T", "/F", "/PID", strconv.Itoa(pid)).Run()
 	}
 	return nil
