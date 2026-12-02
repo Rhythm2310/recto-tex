@@ -66,7 +66,6 @@ func TestExecuteExitCodesAndStubs(t *testing.T) {
 
 	// Subcommand stub notice -> clean non-panic unimplemented error
 	for _, args := range [][]string{
-		{"build"},
 		{"watch"},
 		{"init"},
 		{"doctor"},

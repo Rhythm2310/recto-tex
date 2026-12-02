@@ -1,6 +1,18 @@
 package main
 
 import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+
+	"github.com/Rhythm2310/recto-tex/internal/bootstrap"
+	"github.com/Rhythm2310/recto-tex/internal/config"
+	"github.com/Rhythm2310/recto-tex/internal/diagnostics"
+	"github.com/Rhythm2310/recto-tex/internal/engine"
+	"github.com/Rhythm2310/recto-tex/internal/ui"
+	"github.com/Rhythm2310/recto-tex/pkg/manifest"
+	"github.com/Rhythm2310/recto-tex/pkg/texlog"
 	"github.com/spf13/cobra"
 )
 
@@ -38,16 +50,180 @@ func registerBuildFlags(cmd *cobra.Command, opts *buildOptions) {
 	f.BoolVar(&opts.NoLock, "no-lock", false, "do not create or update recto.lock")
 }
 
-func newBuildCommand(_ *cliApp) *cobra.Command {
+func newBuildCommand(app *cliApp) *cobra.Command {
 	opts := defaultBuildOptions()
 	cmd := &cobra.Command{
 		Use:   "build [file.tex]",
 		Short: "Compile a LuaLaTeX document to PDF",
 		Args:  cobra.MaximumNArgs(1),
-		RunE: func(_ *cobra.Command, _ []string) error {
-			return unimplementedNotice("build", "Epic 4")
+		RunE: func(c *cobra.Command, args []string) error {
+			return runBuild(c, app, args, opts)
 		},
 	}
 	registerBuildFlags(cmd, &opts)
 	return cmd
+}
+
+func runBuild(cmd *cobra.Command, app *cliApp, args []string, opts buildOptions) error {
+	ctx := cmd.Context()
+	cfg := app.project.Config
+	mergeBuildConfig(cmd, cfg.Build, &opts)
+
+	if opts.MaxPasses < manifest.MinPasses || opts.MaxPasses > manifest.MaxPasses {
+		return fmt.Errorf("%w: --max-passes=%d must be between %d and %d",
+			manifest.ErrCLI, opts.MaxPasses, manifest.MinPasses, manifest.MaxPasses)
+	}
+
+	workDir, err := os.Getwd()
+	if err != nil {
+		return fmt.Errorf("build: get working directory: %w", err)
+	}
+	explicitArg := ""
+	if len(args) > 0 {
+		explicitArg = args[0]
+	}
+	entryTex, err := config.ResolveEntry(app.project.Root, workDir, explicitArg, cfg)
+	if err != nil {
+		return err
+	}
+
+	home, _ := os.UserHomeDir()
+	paths, err := config.ResolvePaths(runtime.GOOS, app.getenv, home)
+	if err != nil {
+		return manifest.WrapCode(manifest.ErrBootstrap, "resolve Recto data paths", err)
+	}
+
+	tc, err := bootstrap.EnsureToolchain(ctx, bootstrap.EnsureOptions{
+		Paths:           paths,
+		Mode:            cfg.Toolchain.Mode,
+		TinyTeXVersion:  cfg.Toolchain.TinyTeXVersion,
+		Repository:      cfg.Toolchain.Repository,
+		TeXRootOverride: app.opts.TeXRoot,
+		UseSystemTeX:    app.opts.UseSystemTeX,
+		Offline:         opts.Offline,
+		Runner:          app.runner,
+		Theme:           app.theme,
+		Getenv:          app.getenv,
+	})
+	if err != nil {
+		if opts.JSON {
+			_ = diagnostics.RenderJSON(cmd.OutOrStdout(), diagnostics.BuildReport{
+				Success:     false,
+				Diagnostics: []texlog.Diagnostic{diagnostics.FromError(err)},
+			})
+			return &renderedError{err: err}
+		}
+		return err
+	}
+
+	var sp *ui.Spinner
+	if !opts.JSON && !app.opts.Quiet {
+		sp = ui.NewSpinner(app.theme, "preparing workspace")
+		sp.Start()
+	}
+
+	res, buildErr := engine.Build(ctx, engine.BuildOptions{
+		ProjectRoot:      app.project.Root,
+		EntryTex:         entryTex,
+		OutputDir:        cfg.Project.OutputDir,
+		Output:           opts.Output,
+		Jobname:          cfg.Project.Jobname,
+		Toolchain:        tc,
+		Runner:           app.runner,
+		SyncTeX:          opts.SyncTeX,
+		KeepLogs:         opts.KeepLogs,
+		ShellEscape:      opts.ShellEscape,
+		Strict:           opts.Strict,
+		Verbose:          app.opts.Verbose,
+		Quiet:            app.opts.Quiet,
+		Offline:          opts.Offline,
+		Frozen:           opts.Frozen,
+		MaxPasses:        opts.MaxPasses,
+		FontDirs:         cfg.Fonts.Dirs,
+		FallbackCacheDir: paths.CacheDir,
+		VerboseWriter:    cmd.ErrOrStderr(),
+		Getenv:           app.getenv,
+		OnStatus: func(msg string) {
+			if sp != nil {
+				sp.Update(msg)
+			}
+		},
+	})
+	if sp != nil {
+		sp.Stop("")
+	}
+
+	if opts.JSON {
+		report := diagnostics.BuildReport{
+			Success:           buildErr == nil,
+			PDFPath:           res.Artifacts.PDFPath,
+			Pages:             res.PageCount,
+			Passes:            res.Passes,
+			DurationMs:        res.Duration.Milliseconds(),
+			InstalledPackages: res.InstalledPackages,
+			Diagnostics:       flattenFiltered(res.Filtered),
+		}
+		if jsonErr := diagnostics.RenderJSON(cmd.OutOrStdout(), report); jsonErr != nil {
+			return jsonErr
+		}
+		if buildErr != nil {
+			return &renderedError{err: buildErr}
+		}
+		return nil
+	}
+
+	if buildErr != nil {
+		if ctx.Err() != nil {
+			return buildErr
+		}
+		filtered := res.Filtered
+		if len(filtered.Errors) == 0 && !filtered.StrictFailed {
+			filtered.Errors = append(filtered.Errors, diagnostics.FromError(buildErr))
+		}
+		diagnostics.Render(cmd.ErrOrStderr(), app.theme, app.project.Root, filtered)
+		return &renderedError{err: buildErr}
+	}
+
+	if !app.opts.Quiet {
+		if len(res.Filtered.Warnings) > 0 || len(res.Filtered.BoxWarnings) > 0 || res.Filtered.SuppressedWarnings > 0 {
+			diagnostics.Render(cmd.ErrOrStderr(), app.theme, app.project.Root, res.Filtered)
+		}
+		if len(res.InstalledPackages) > 0 {
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), app.theme.FormatInstallNotice(res.InstalledPackages, false))
+		}
+		_, _ = fmt.Fprintln(cmd.OutOrStdout(), app.theme.FormatBuildSuccess(
+			filepath.Base(res.Artifacts.PDFPath),
+			res.PageCount,
+			res.Passes,
+			res.Duration,
+		))
+	}
+	return nil
+}
+
+func mergeBuildConfig(cmd *cobra.Command, b manifest.BuildSection, opts *buildOptions) {
+	f := cmd.Flags()
+	if !f.Changed("synctex") {
+		opts.SyncTeX = b.SyncTeX
+	}
+	if !f.Changed("keep-logs") {
+		opts.KeepLogs = b.KeepLogs
+	}
+	if !f.Changed("shell-escape") {
+		opts.ShellEscape = b.ShellEscape
+	}
+	if !f.Changed("strict") {
+		opts.Strict = b.Strict
+	}
+	if !f.Changed("max-passes") && b.MaxPasses > 0 {
+		opts.MaxPasses = b.MaxPasses
+	}
+}
+
+func flattenFiltered(f diagnostics.FilteredResult) []texlog.Diagnostic {
+	out := make([]texlog.Diagnostic, 0, len(f.Errors)+len(f.Warnings)+len(f.BoxWarnings))
+	out = append(out, f.Errors...)
+	out = append(out, f.Warnings...)
+	out = append(out, f.BoxWarnings...)
+	return out
 }

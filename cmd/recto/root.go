@@ -81,7 +81,10 @@ func Execute(
 			Getenv:  getenv,
 		})
 	}
-	_, _ = fmt.Fprintln(stderr, app.theme.FormatError(err.Error()))
+	var rendered *renderedError
+	if !errors.As(err, &rendered) {
+		_, _ = fmt.Fprintln(stderr, app.theme.FormatError(err.Error()))
+	}
 
 	var coded *manifest.CodedError
 	if errors.As(err, &coded) {
@@ -90,6 +93,13 @@ func Execute(
 	// Cobra argument/flag/unknown-command errors map to ExitCodeUsage (2).
 	return manifest.ExitCodeUsage
 }
+
+type renderedError struct {
+	err error
+}
+
+func (e *renderedError) Error() string { return e.err.Error() }
+func (e *renderedError) Unwrap() error { return e.err }
 
 func newRootCommand(app *cliApp, stdout, stderr io.Writer) *cobra.Command {
 	rootCmd := &cobra.Command{
