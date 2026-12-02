@@ -56,7 +56,7 @@ func Execute(
 		getenv: getenv,
 		runner: proc.NewOSRunner(),
 	}
-	rootCmd := newRootCommand(app, stdout, stderr)
+	rootCmd := newRootCommand(ctx, app, stdout, stderr)
 	rootCmd.SetArgs(args)
 	rootCmd.SetIn(stdin)
 	rootCmd.SetOut(stdout)
@@ -101,7 +101,7 @@ type renderedError struct {
 func (e *renderedError) Error() string { return e.err.Error() }
 func (e *renderedError) Unwrap() error { return e.err }
 
-func newRootCommand(app *cliApp, stdout, stderr io.Writer) *cobra.Command {
+func newRootCommand(ctx context.Context, app *cliApp, stdout, stderr io.Writer) *cobra.Command {
 	rootCmd := &cobra.Command{
 		Use:           "recto",
 		Short:         "LuaLaTeX power. Tectonic simplicity.",
@@ -156,7 +156,7 @@ func newRootCommand(app *cliApp, stdout, stderr io.Writer) *cobra.Command {
 	rootCmd.Flags().BoolVar(&app.opts.ShowVersion, "version", false, "print version and toolchain metadata")
 
 	rootCmd.AddCommand(
-		newBuildCommand(app),
+		newBuildCommand(ctx, app),
 		newWatchCommand(app),
 		newInitCommand(app),
 		newDoctorCommand(app),

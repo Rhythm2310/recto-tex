@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -61,8 +60,8 @@ func installMockToolchain(t *testing.T, scenario string) (bootstrap.Toolchain, s
 	}
 	for _, tool := range []string{"lualatex", "biber", "bibtex", "makeindex"} {
 		dst := filepath.Join(binDir, tool+ext)
-		// #nosec G306 -- mock test executable requires 0750 permissions on Unix.
-		if err := os.WriteFile(dst, binBytes, 0o750); err != nil {
+		// #nosec G306,G703 -- mock test executable requires 0750 permissions inside t.TempDir().
+		if err := os.WriteFile(filepath.Clean(dst), binBytes, 0o750); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -79,27 +78,6 @@ func installMockToolchain(t *testing.T, scenario string) (bootstrap.Toolchain, s
 		LuaLaTeXPath: filepath.Join(binDir, "lualatex"+ext),
 	}, stateDir
 }
-
-func copyFile(src, dst string) error {
-	// #nosec G304 -- helper for copying static mock binary.
-	in, err := os.Open(filepath.Clean(src))
-	if err != nil {
-		return err
-	}
-	defer func() { _ = in.Close() }()
-	// #nosec G304 -- dst is inside t.TempDir().
-	out, err := os.OpenFile(filepath.Clean(dst), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o750)
-	if err != nil {
-		return err
-	}
-	if _, err := io.Copy(out, in); err != nil {
-		_ = out.Close()
-		return err
-	}
-	return out.Close()
-}
-
-var _ = copyFile
 
 func TestEngineMultiPassScenarios(t *testing.T) {
 	tests := []struct {

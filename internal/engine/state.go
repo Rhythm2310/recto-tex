@@ -146,6 +146,7 @@ func CaptureSnapshot(pass int, cacheDir, jobname string) (StateSnapshot, error) 
 		if !isPathInside(absCache, clean) {
 			return
 		}
+		// #nosec G703 -- clean is verified inside absCache by isPathInside.
 		info, statErr := os.Stat(clean)
 		if statErr != nil || info.IsDir() {
 			return
@@ -178,7 +179,10 @@ func CaptureSnapshot(pass int, cacheDir, jobname string) (StateSnapshot, error) 
 	// Explicitly include <jobname>.aux and sub-.aux files from \include.
 	addCandidate(filepath.Join(absCache, jobname+".aux"))
 	_ = filepath.WalkDir(absCache, func(p string, d fs.DirEntry, walkErr error) error {
-		if walkErr != nil || d.IsDir() {
+		if walkErr != nil {
+			return walkErr
+		}
+		if d.IsDir() {
 			return nil
 		}
 		if strings.EqualFold(filepath.Ext(d.Name()), ".aux") {

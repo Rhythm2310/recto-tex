@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -50,22 +51,21 @@ func registerBuildFlags(cmd *cobra.Command, opts *buildOptions) {
 	f.BoolVar(&opts.NoLock, "no-lock", false, "do not create or update recto.lock")
 }
 
-func newBuildCommand(app *cliApp) *cobra.Command {
+func newBuildCommand(ctx context.Context, app *cliApp) *cobra.Command {
 	opts := defaultBuildOptions()
 	cmd := &cobra.Command{
 		Use:   "build [file.tex]",
 		Short: "Compile a LuaLaTeX document to PDF",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(c *cobra.Command, args []string) error {
-			return runBuild(c, app, args, opts)
+			return runBuild(ctx, c, app, args, opts)
 		},
 	}
 	registerBuildFlags(cmd, &opts)
 	return cmd
 }
 
-func runBuild(cmd *cobra.Command, app *cliApp, args []string, opts buildOptions) error {
-	ctx := cmd.Context()
+func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []string, opts buildOptions) error {
 	cfg := app.project.Config
 	mergeBuildConfig(cmd, cfg.Build, &opts)
 

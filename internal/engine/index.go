@@ -29,8 +29,7 @@ func RunIndexIfNeeded(
 	}
 
 	idxPath := filepath.Join(ws.CacheDir, ws.Jobname+".idx")
-	info, statErr := os.Stat(idxPath)
-	if statErr != nil || info.IsDir() || info.Size() == 0 {
+	if !nonEmptyFileExists(idxPath) {
 		return false, nil, nil
 	}
 
@@ -70,4 +69,9 @@ func RunIndexIfNeeded(
 
 	state.LastMakeIndexDigest = digest
 	return true, nil, nil
+}
+
+func nonEmptyFileExists(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && !info.IsDir() && info.Size() > 0
 }

@@ -162,7 +162,10 @@ func runBibTeXIfNeeded(
 func collectBibTeXAuxSignals(cacheDir string) (sigLines []string, bibFiles []string, hasBibData, hasCiteOrStyle bool) {
 	var auxPaths []string
 	_ = filepath.WalkDir(cacheDir, func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
 			return nil
 		}
 		if strings.EqualFold(filepath.Ext(d.Name()), ".aux") {
