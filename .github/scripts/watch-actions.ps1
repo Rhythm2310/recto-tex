@@ -1,15 +1,12 @@
 param(
     [string]$Repo = "Rhythm2310/recto-tex",
-    [string]$Sha = "",
+    [string]$Sha = "HEAD",
     [int]$PollSeconds = 5,
     [int]$TimeoutSeconds = 900
 )
 
 $ErrorActionPreference = "Stop"
-
-if ([string]::IsNullOrWhiteSpace($Sha)) {
-    $Sha = (git rev-parse HEAD).Trim()
-}
+$Sha = (git rev-parse $Sha).Trim()
 
 $headers = @{
     "User-Agent" = "recto-actions-watcher"
@@ -24,7 +21,13 @@ if (-not [string]::IsNullOrWhiteSpace($token)) {
     $headers["Authorization"] = "Bearer $token"
 }
 
-Write-Host "Watching GitHub Actions for $Repo @ $Sha ..."
+function Log-Line {
+    param([string]$Message)
+    [Console]::Out.WriteLine($Message)
+    [Console]::Out.Flush()
+}
+
+Log-Line "Watching GitHub Actions for $Repo @ $Sha ..."
 $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
 $run = $null
 
@@ -38,30 +41,30 @@ while ((Get-Date) -lt $deadline) {
 }
 
 if ($null -eq $run) {
-    Write-Error "Timed out waiting for GitHub Actions run for commit $Sha."
+    Log-Line "ERROR: Timed out waiting for GitHub Actions run for commit $Sha."
     exit 2
 }
 
-Write-Host "Run #$($run.run_number) ($($run.name)): $($run.html_url)"
+Log-Line "Run #$($run.run_number) ($($run.name)): $($run.html_url)"
 $seenJobStates = @{}
 $reportedFailureLogs = @{}
 
 function Show-JobFailureDetails {
     param($Job)
-    Write-Host ""
-    Write-Host "=== FAILURE DETAILS: $($Job.name) (id=$($Job.id)) ===" -ForegroundColor Red
-    Write-Host "URL: $($Job.html_url)"
+    Log-Line ""
+    Log-Line "=== FAILURE DETAILS: $($Job.name) (id=$($Job.id)) ==="
+    Log-Line "URL: $($Job.html_url)"
 
     foreach ($step in $Job.steps) {
         if ($step.conclusion -eq "failure") {
-            Write-Host "  Failed step #$($step.number): $($step.name)" -ForegroundColor Red
+            Log-Line "  Failed step #$($step.number): $($step.name)"
         }
     }
 
     try {
         $annResp = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/check-runs/$($Job.id)/annotations" -Headers $headers
         foreach ($a in $annResp) {
-            Write-Host "  [$($a.annotation_level)] $($a.path):$($a.start_line): $($a.message)" -ForegroundColor Yellow
+            Log-Line "  [$($a.annotation_level)] $($a.path):$($a.start_line): $($a.message)"
         }
     } catch {
         # Ignore annotation lookup errors
@@ -72,13 +75,13 @@ function Show-JobFailureDetails {
             $logText = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/actions/jobs/$($Job.id)/logs" -Headers $headers
             $lines = $logText -split "`r?`n"
             $tail = $lines | Select-Object -Last 120
-            Write-Host "--- Last 120 log lines ---"
-            $tail | ForEach-Object { Write-Host $_ }
+            Log-Line "--- Last 120 log lines ---"
+            foreach ($l in $tail) { Log-Line $l }
         } catch {
-            Write-Host "  (Could not fetch raw job logs via API: $($_.Exception.Message))"
+            Log-Line "  (Could not fetch raw job logs via API: $($_.Exception.Message))"
         }
     } else {
-        Write-Host "  (Set GITHUB_TOKEN or GH_TOKEN to stream raw job logs directly via API.)"
+        Log-Line "  (Set GITHUB_TOKEN or GH_TOKEN to stream raw job logs directly via API.)"
     }
 }
 
@@ -91,7 +94,7 @@ while ((Get-Date) -lt $deadline) {
         if ($seenJobStates[$job.id] -ne $stateKey) {
             $seenJobStates[$job.id] = $stateKey
             $summary = if ($job.conclusion) { "$($job.status) [$($job.conclusion)]" } else { "$($job.status)" }
-            Write-Host ("[{0}] {1}: {2}" -f (Get-Date -Format "HH:mm:ss"), $job.name, $summary)
+            Log-Line ("[{0}] {1}: {2}" -f (Get-Date -Format "HH:mm:ss"), $job.name, $summary)
         }
         if ($job.status -eq "completed" -and $job.conclusion -ne "success" -and $job.conclusion -ne "skipped" -and -not $reportedFailureLogs.ContainsKey($job.id)) {
             $reportedFailureLogs[$job.id] = $true
@@ -100,8 +103,11 @@ while ((Get-Date) -lt $deadline) {
     }
 
     if ($run.status -eq "completed") {
-        Write-Host ""
-        Write-Host "Workflow completed with conclusion: $($run.conclusion) ($($run.html_url))"
+        if ($run.conclusion -ne "success" -and $jobsResp.jobs.Count -eq 0) {
+            Log-Line "ERROR: Workflow failed before creating any jobs (likely invalid workflow YAML). Inspect $($run.html_url)"
+        }
+        Log-Line ""
+        Log-Line "Workflow completed with conclusion: $($run.conclusion) ($($run.html_url))"
         if ($run.conclusion -eq "success") {
             exit 0
         }
@@ -111,5 +117,5 @@ while ((Get-Date) -lt $deadline) {
     Start-Sleep -Seconds $PollSeconds
 }
 
-Write-Error "Timed out waiting for run #$($run.run_number) to finish."
+Log-Line "ERROR: Timed out waiting for run #$($run.run_number) to finish."
 exit 2
