@@ -515,9 +515,16 @@ func dirDiskUsage(root string) int64 {
 	if root == "" {
 		return 0
 	}
+	cleanRoot := filepath.Clean(root)
+	if _, err := os.Stat(cleanRoot); err != nil {
+		return 0
+	}
 	var total int64
-	_ = filepath.WalkDir(filepath.Clean(root), func(_ string, d fs.DirEntry, err error) error {
-		if err != nil || d == nil || d.IsDir() {
+	_ = filepath.WalkDir(cleanRoot, func(_ string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return fs.SkipDir
+		}
+		if d == nil || d.IsDir() {
 			return nil
 		}
 		if info, statErr := d.Info(); statErr == nil {

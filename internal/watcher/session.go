@@ -37,23 +37,12 @@ func RunSession(ctx context.Context, cfg SessionConfig) error {
 	}
 
 	var (
-		inFlight    bool
-		buildCancel context.CancelFunc
-		doneCh      = make(chan buildOutcome, 1)
+		inFlight       bool
+		buildCancel    context.CancelFunc
+		doneCh         = make(chan buildOutcome, 1)
+		pendingChanged []string
+		launch         = true
 	)
-
-	startBuild := func(changed []string) {
-		if cfg.ClearScreen && cfg.Theme != nil && cfg.Theme.Interactive() {
-			_, _ = fmt.Fprint(out, "\x1b[2J\x1b[H")
-		}
-		var bctx context.Context
-		bctx, buildCancel = context.WithCancel(ctx)
-		inFlight = true
-		go func(c []string) {
-			err := cfg.BuildFunc(bctx, c)
-			doneCh <- buildOutcome{changed: c, err: err}
-		}(changed)
-	}
 
 	stopInFlight := func() {
 		if !inFlight {
@@ -73,9 +62,23 @@ func RunSession(ctx context.Context, cfg SessionConfig) error {
 		}
 	}()
 
-	startBuild(nil)
-
 	for {
+		if launch {
+			launch = false
+			if cfg.ClearScreen && cfg.Theme != nil && cfg.Theme.Interactive() {
+				_, _ = fmt.Fprint(out, "\x1b[2J\x1b[H")
+			}
+			// #nosec G118 -- buildCancel is always invoked by stopInFlight, doneCh handler, defer, and the worker goroutine.
+			bctx, cancel := context.WithCancel(ctx)
+			buildCancel = cancel
+			inFlight = true
+			go func(buildCtx context.Context, c []string, cancelFn context.CancelFunc) {
+				defer cancelFn()
+				err := cfg.BuildFunc(buildCtx, c)
+				doneCh <- buildOutcome{changed: c, err: err}
+			}(bctx, pendingChanged, cancel)
+		}
+
 		select {
 		case <-ctx.Done():
 			stopInFlight()
@@ -113,7 +116,8 @@ func RunSession(ctx context.Context, cfg SessionConfig) error {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			startBuild(changed)
+			pendingChanged = changed
+			launch = true
 		}
 	}
 }
