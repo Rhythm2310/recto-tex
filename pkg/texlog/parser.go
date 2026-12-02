@@ -73,11 +73,12 @@ func Parse(r io.Reader) (ParseResult, error) {
 		if active == nil {
 			return
 		}
-		if active.Severity == SeverityError {
+		switch active.Severity {
+		case SeverityError:
 			hasError = true
 			res.Fatal = true
 			extractMissingFromDiagnostic(*active, addMissing)
-		} else if active.Severity == SeverityWarning {
+		case SeverityWarning:
 			addRerunHint(active.Message)
 		}
 		res.Diagnostics = append(res.Diagnostics, *active)
