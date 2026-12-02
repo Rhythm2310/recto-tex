@@ -70,7 +70,6 @@ func TestExecuteExitCodesAndStubs(t *testing.T) {
 		{"init"},
 		{"doctor"},
 		{"clean"},
-		{"pkg", "sync"},
 	} {
 		stdout.Reset()
 		stderr.Reset()

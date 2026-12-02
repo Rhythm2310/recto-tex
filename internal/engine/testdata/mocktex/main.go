@@ -22,8 +22,65 @@ func main() {
 		runBibtex(os.Args[1:])
 	case "makeindex":
 		runMakeindex(os.Args[1:])
+	case "tlmgr":
+		runTlmgr(stateDir, os.Args[1:])
+	case "luaotfload-tool":
+		runLuaotfload(stateDir, os.Args[1:])
 	default:
 		runLuaLaTeX(scenario, stateDir, os.Args[1:])
+	}
+}
+
+func runTlmgr(stateDir string, args []string) {
+	if len(args) == 0 {
+		return
+	}
+	installedDir := filepath.Join(stateDir, "installed")
+	_ = os.MkdirAll(installedDir, 0o750)
+
+	switch args[0] {
+	case "install":
+		for _, pkg := range args[1:] {
+			if strings.HasPrefix(pkg, "-") {
+				continue
+			}
+			writeFile(filepath.Join(installedDir, pkg), "installed\n")
+		}
+	case "remove":
+		for _, pkg := range args[1:] {
+			_ = os.Remove(filepath.Join(installedDir, pkg))
+		}
+	case "list":
+		entries, err := os.ReadDir(installedDir)
+		if err == nil {
+			for _, e := range entries {
+				fmt.Printf("i %s: mock package\n", e.Name())
+			}
+		}
+	case "info":
+		pkg := args[len(args)-1]
+		fmt.Printf("package:     %s\n", pkg)
+		fmt.Println("installed:   Yes")
+		fmt.Println("revision:    73501")
+		if pkg == "libertinus-fonts" {
+			fmt.Println("  texmf-dist/fonts/opentype/public/libertinus-fonts/LibertinusSerif-Regular.otf")
+		} else {
+			fmt.Printf("  texmf-dist/tex/latex/%s/%s.sty\n", pkg, pkg)
+		}
+	case "search":
+		// Return empty for unknown typos; return match for known test queries.
+		query := args[len(args)-1]
+		if strings.Contains(query, "siunitx") {
+			fmt.Println("siunitx:\n\ttexmf-dist/tex/latex/siunitx/siunitx.sty")
+		}
+	}
+}
+
+func runLuaotfload(stateDir string, args []string) {
+	for _, a := range args {
+		if a == "--update" {
+			writeFile(filepath.Join(stateDir, "font_db_updated"), "1\n")
+		}
 	}
 }
 
@@ -161,6 +218,23 @@ func runLuaLaTeX(scenario, stateDir string, args []string) {
 	case "strict-warning":
 		writeFile(auxPath, "\\relax \n")
 		logMsg = "Overfull \\hbox (5.0pt too wide) in paragraph at lines 4--4\n" + logMsg
+	case "missing-sty":
+		if _, err := os.Stat(filepath.Join(stateDir, "installed", "pgf")); err != nil {
+			writeFile(logPath, "./main.tex:2: LaTeX Error: File `tikz.sty' not found.\nl.2 \\usepackage{tikz}\n!  ==> Fatal error occurred, no output PDF file produced!\n")
+			os.Exit(1)
+		}
+		writeFile(auxPath, "\\relax \n")
+	case "missing-font":
+		_, pkgErr := os.Stat(filepath.Join(stateDir, "installed", "libertinus-fonts"))
+		_, dbErr := os.Stat(filepath.Join(stateDir, "font_db_updated"))
+		if pkgErr != nil || dbErr != nil {
+			writeFile(logPath, "! Package fontspec Error: The font \"Libertinus Serif\" cannot be found.\nl.2 \\setmainfont{Libertinus Serif}\n!  ==> Fatal error occurred, no output PDF file produced!\n")
+			os.Exit(1)
+		}
+		writeFile(auxPath, "\\relax \n")
+	case "missing-typo":
+		writeFile(logPath, "./main.tex:2: LaTeX Error: File `mytypo_nonexistent.sty' not found.\nl.2 \\usepackage{mytypo_nonexistent}\n!  ==> Fatal error occurred, no output PDF file produced!\n")
+		os.Exit(1)
 	default:
 		writeFile(auxPath, "\\relax \n")
 	}

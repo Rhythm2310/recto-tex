@@ -1,0 +1,4 @@
+i amsmath: AMS mathematical facilities for LaTeX
+i biblatex: Sophisticated Bibliographies in LaTeX
+i fontspec: Advanced font selection in XeLaTeX and LuaLaTeX
+i pgf: Create PostScript and PDF graphics in TeX

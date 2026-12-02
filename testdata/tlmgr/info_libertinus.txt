@@ -1,0 +1,11 @@
+package:     libertinus-fonts
+category:    Package
+shortdesc:   The Libertinus font family
+installed:   Yes
+revision:    71804
+sizes:       run: 14200k
+relocatable: Yes
+cat-version: 7.051
+collection:  collection-fontsextra
+included files:
+  texmf-dist/fonts/opentype/public/libertinus-fonts/LibertinusSerif-Regular.otf

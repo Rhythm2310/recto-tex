@@ -161,7 +161,7 @@ func newRootCommand(ctx context.Context, app *cliApp, stdout, stderr io.Writer) 
 		newInitCommand(app),
 		newDoctorCommand(app),
 		newCleanCommand(app),
-		newPkgCommand(app),
+		newPkgCommand(ctx, app),
 	)
 
 	return rootCmd

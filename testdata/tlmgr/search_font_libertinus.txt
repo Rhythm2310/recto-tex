@@ -1,0 +1,8 @@
+tlmgr: package repository https://mirror.ctan.org/systems/texlive/tlnet (verified)
+libertinus-type1:
+	texmf-dist/fonts/type1/public/libertinus-type1/LibertinusSerif.pfb
+libertinus-fonts:
+	texmf-dist/fonts/opentype/public/libertinus-fonts/LibertinusSerif-Regular.otf
+	texmf-dist/doc/fonts/libertinus-fonts/README.md
+scheme-full:
+	texmf-dist/doc/fonts/libertinus/info.txt

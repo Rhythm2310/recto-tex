@@ -1,0 +1,10 @@
+tlmgr: package repository https://mirror.ctan.org/systems/texlive/tlnet (verified)
+collection-latexextra:
+	texmf-dist/doc/latex/siunitx/README.md
+siunitx-obsolete:
+	texmf-dist/tex/latex/siunitx-obsolete/siunitx.sty
+siunitx:
+	texmf-dist/tex/latex/siunitx/siunitx.sty
+	texmf-dist/doc/latex/siunitx/siunitx.pdf
+siunitx.x86_64-linux:
+	bin/x86_64-linux/siunitx

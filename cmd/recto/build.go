@@ -11,6 +11,7 @@ import (
 	"github.com/Rhythm2310/recto-tex/internal/config"
 	"github.com/Rhythm2310/recto-tex/internal/diagnostics"
 	"github.com/Rhythm2310/recto-tex/internal/engine"
+	"github.com/Rhythm2310/recto-tex/internal/resolver"
 	"github.com/Rhythm2310/recto-tex/internal/ui"
 	"github.com/Rhythm2310/recto-tex/pkg/manifest"
 	"github.com/Rhythm2310/recto-tex/pkg/texlog"
@@ -116,6 +117,19 @@ func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []strin
 		return err
 	}
 
+	resPtr := resolver.New(resolver.Options{
+		ProjectRoot:    app.project.Root,
+		CachePath:      filepath.Join(paths.CacheDir, "pkg-index.json"),
+		Runner:         app.runner,
+		Offline:        opts.Offline,
+		Frozen:         opts.Frozen,
+		NoLock:         opts.NoLock,
+		ExtraPackages:  cfg.Packages.Extra,
+		TinyTeXVersion: cfg.Toolchain.TinyTeXVersion,
+		Repository:     cfg.Toolchain.Repository,
+		Getenv:         app.getenv,
+	})
+
 	var sp *ui.Spinner
 	if !opts.JSON && !app.opts.Quiet {
 		sp = ui.NewSpinner(app.theme, "preparing workspace")
@@ -130,6 +144,7 @@ func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []strin
 		Jobname:          cfg.Project.Jobname,
 		Toolchain:        tc,
 		Runner:           app.runner,
+		Resolver:         resPtr,
 		SyncTeX:          opts.SyncTeX,
 		KeepLogs:         opts.KeepLogs,
 		ShellEscape:      opts.ShellEscape,
@@ -189,7 +204,7 @@ func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []strin
 			diagnostics.Render(cmd.ErrOrStderr(), app.theme, app.project.Root, res.Filtered)
 		}
 		if len(res.InstalledPackages) > 0 {
-			_, _ = fmt.Fprintln(cmd.OutOrStdout(), app.theme.FormatInstallNotice(res.InstalledPackages, false))
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), app.theme.FormatInstallNotice(res.InstalledPackages, resPtr.FontUpdated()))
 		}
 		_, _ = fmt.Fprintln(cmd.OutOrStdout(), app.theme.FormatBuildSuccess(
 			filepath.Base(res.Artifacts.PDFPath),

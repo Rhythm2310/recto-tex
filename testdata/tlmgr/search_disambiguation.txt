@@ -1,0 +1,7 @@
+tlmgr: package repository https://mirror.ctan.org/systems/texlive/tlnet (verified)
+mypkg-doc-only:
+	texmf-dist/doc/latex/mypkg/foo.sty
+foo-generic:
+	texmf-dist/tex/generic/foo/foo.sty
+foo-latex:
+	texmf-dist/tex/latex/foo-latex/foo.sty
