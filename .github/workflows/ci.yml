@@ -94,17 +94,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
-        if: hashFiles('**/*_e2e_test.go') != ''
+        if: hashFiles('**/*e2e_test.go') != ''
         with:
           go-version: "1.26"
       - name: Cache managed TinyTeX
-        if: hashFiles('**/*_e2e_test.go') != ''
+        if: hashFiles('**/*e2e_test.go') != ''
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/recto-e2e-home
           key: tinytex-${{ runner.os }}-v2026.12
       - name: Run real TinyTeX end-to-end suite
-        if: hashFiles('**/*_e2e_test.go') != ''
+        if: hashFiles('**/*e2e_test.go') != ''
         env:
           RECTO_HOME: ${{ runner.temp }}/recto-e2e-home
           RECTO_E2E: "1"
