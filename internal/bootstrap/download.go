@@ -194,7 +194,7 @@ func downloadAttempt(
 				pb.Add(int64(n))
 			}
 		}
-		if readErr == io.EOF {
+		if errors.Is(readErr, io.EOF) {
 			break
 		}
 		if readErr != nil {

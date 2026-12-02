@@ -5,6 +5,7 @@ import (
 	"archive/zip"
 	"compress/gzip"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -83,7 +84,7 @@ func extractTarStream(ctx context.Context, tr *tar.Reader, absStaging string) er
 			return err
 		}
 		hdr, err := tr.Next()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			return nil
 		}
 		if err != nil {
@@ -104,7 +105,7 @@ func extractTarStream(ctx context.Context, tr *tar.Reader, absStaging string) er
 				return manifest.WrapCode(manifest.ErrBootstrap, fmt.Sprintf("mkdir %s", destPath), err)
 			}
 		case tar.TypeReg:
-			mode := sanitizeFileMode(os.FileMode(hdr.Mode), false)
+			mode := sanitizeFileMode(hdr.FileInfo().Mode(), false)
 			if err := writeExtractedFile(destPath, mode, tr); err != nil {
 				return err
 			}
