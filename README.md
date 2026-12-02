@@ -8,8 +8,8 @@
 
 A zero-configuration, single-binary CLI written in Go that pairs the full modern typesetting engine of **TinyTeX `lualatex`** with **auto-package & font resolution**, **deterministic multi-pass builds**, **spotless workspaces**, and **Rust-style error diagnostics**.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/recto-tex/recto/ci.yml?label=CI&style=flat-square)](https://github.com/recto-tex/recto/actions)
-[![Release](https://img.shields.io/github/v/release/recto-tex/recto?style=flat-square)](https://github.com/recto-tex/recto/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/Rhythm2310/recto-tex/ci.yml?label=CI&style=flat-square)](https://github.com/Rhythm2310/recto-tex/actions)
+[![Release](https://img.shields.io/github/v/release/Rhythm2310/recto-tex?style=flat-square)](https://github.com/Rhythm2310/recto-tex/releases)
 [![Go Version](https://img.shields.io/badge/Go-1.23%2B-00ADD8?style=flat-square)](https://go.dev)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
@@ -75,22 +75,22 @@ error[E0101]: undefined control sequence `\textblod`
 
 ### macOS & Linux (Homebrew)
 ```sh
-brew install recto-tex/tap/recto
+brew install Rhythm2310/tap/recto
 ```
 
 ### Windows (Scoop)
 ```powershell
-scoop bucket add recto https://github.com/recto-tex/scoop-bucket
+scoop bucket add recto https://github.com/Rhythm2310/scoop-bucket
 scoop install recto
 ```
 
 ### Go Install (Go 1.23+)
 ```sh
-go install github.com/recto-tex/recto/cmd/recto@latest
+go install github.com/Rhythm2310/recto-tex/cmd/recto@latest
 ```
 
 ### Pre-Built Static Binaries
-Download standalone archives (`linux`, `darwin`, `windows` across `amd64` and `arm64`) with SHA-256 checksums from the [GitHub Releases](https://github.com/recto-tex/recto/releases) page.
+Download standalone archives (`linux`, `darwin`, `windows` across `amd64` and `arm64`) with SHA-256 checksums from the [GitHub Releases](https://github.com/Rhythm2310/recto-tex/releases) page.
 
 ---
 
@@ -264,8 +264,8 @@ Recto is engineered for clarity and autonomous/human collaboration alike:
 * Read [`AGENTS.md`](AGENTS.md) for milestone ordering, coding guardrails, and Definition of Done checks.
 
 ```sh
-git clone https://github.com/recto-tex/recto.git
-cd recto
+git clone https://github.com/Rhythm2310/recto-tex.git
+cd recto-tex
 go test -race ./...
 go build ./cmd/recto
 ```

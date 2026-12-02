@@ -3,7 +3,7 @@
 **Version:** 1.0.0-spec  
 **Status:** Definitive Architectural Blueprint  
 **Target Language:** Go 1.23+ (`go 1.24` module baseline; CI verified on Go 1.24 & Go 1.26)  
-**Module Path:** `github.com/recto-tex/recto`  
+**Module Path:** `github.com/Rhythm2310/recto-tex`  
 **Binary Name:** `recto`  
 **Build Constraint:** Pure Go, `CGO_ENABLED=0` across all supported OS/Arch targets.
 
@@ -672,9 +672,9 @@ builds:
       - -trimpath
     ldflags:
       - -s -w
-      - -X github.com/recto-tex/recto/cmd/recto.version={{.Version}}
-      - -X github.com/recto-tex/recto/cmd/recto.commit={{.ShortCommit}}
-      - -X github.com/recto-tex/recto/cmd/recto.date={{.Date}}
+      - -X github.com/Rhythm2310/recto-tex/cmd/recto.version={{.Version}}
+      - -X github.com/Rhythm2310/recto-tex/cmd/recto.commit={{.ShortCommit}}
+      - -X github.com/Rhythm2310/recto-tex/cmd/recto.date={{.Date}}
     goos:
       - linux
       - darwin
@@ -716,10 +716,10 @@ changelog:
 brews:
   - name: recto
     repository:
-      owner: recto-tex
+      owner: Rhythm2310
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    homepage: "https://github.com/recto-tex/recto"
+    homepage: "https://github.com/Rhythm2310/recto-tex"
     description: "LuaLaTeX power. Tectonic simplicity."
     license: "MIT"
     test: |
@@ -728,10 +728,10 @@ brews:
 scoops:
   - name: recto
     repository:
-      owner: recto-tex
+      owner: Rhythm2310
       name: scoop-bucket
       token: "{{ .Env.SCOOP_BUCKET_GITHUB_TOKEN }}"
-    homepage: "https://github.com/recto-tex/recto"
+    homepage: "https://github.com/Rhythm2310/recto-tex"
     description: "LuaLaTeX power. Tectonic simplicity."
     license: "MIT"
 ```

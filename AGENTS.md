@@ -1,12 +1,12 @@
 # Recto — Autonomous Coding Agent Playbook (`AGENTS.md`)
 
-This document is the binding engineering contract for autonomous coding agents implementing **Recto** (`github.com/recto-tex/recto`). Read `SPEC.md` completely before modifying code. Every architectural decision in `SPEC.md` is authoritative; do not invent alternative layouts, flags, schemas, or dependencies without explicit human approval.
+This document is the binding engineering contract for autonomous coding agents implementing **Recto** (`github.com/Rhythm2310/recto-tex`). Read `SPEC.md` completely before modifying code. Every architectural decision in `SPEC.md` is authoritative; do not invent alternative layouts, flags, schemas, or dependencies without explicit human approval.
 
 ---
 
 ## 1. Quick Orientation & Invariants
 
-* **Module:** `github.com/recto-tex/recto` (`go 1.24`, `CGO_ENABLED=0`).
+* **Module:** `github.com/Rhythm2310/recto-tex` (`go 1.24`, `CGO_ENABLED=0`).
 * **Strict Dependency Allowlist:** `spf13/cobra`, `charmbracelet/lipgloss`, `fsnotify/fsnotify`, `BurntSushi/toml`, `ulikunitz/xz`, `golang.org/x/sys`, `golang.org/x/term`. Do **not** add any other third-party packages.
 * **Clean Workspace Rule:** `recto build` must NEVER leave `.aux`, `.log`, `.fls`, `.toc`, `.out`, `.bbl`, `.bcf`, `.idx`, or `.blg` files in the user's source directory (except `.log` when `--keep-logs` is explicitly passed).
 * **No Global Pollution Rule:** Managed TinyTeX lives strictly inside `DataDir/tinytex`. Never invoke `tlmgr path add` or alter user shell profiles.
