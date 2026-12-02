@@ -213,7 +213,7 @@ func (in *Installer) RefreshFontDB(ctx context.Context) error {
 			return manifest.WrapCode(manifest.ErrBootstrap, fmt.Sprintf("create TEXMFVAR %s", in.tc.TexmfVarDir), err)
 		}
 	}
-	luaotfloadPath, err := in.findBinary("luaotfload-tool", "luaotfload-tool.exe")
+	luaotfloadPath, err := in.findBinary("luaotfload-tool", "luaotfload-tool.exe", "luaotfload-tool.bat")
 	if err != nil {
 		return err
 	}

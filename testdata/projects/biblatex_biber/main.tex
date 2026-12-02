@@ -1,0 +1,14 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage[backend=biber,style=numeric]{biblatex}
+\usepackage{hyperref}
+
+\addbibresource{refs.bib}
+
+\begin{document}
+\section{Citations}
+LuaLaTeX and Biber work seamlessly together \cite{knuth1984texbook}.
+
+\printbibliography
+\end{document}

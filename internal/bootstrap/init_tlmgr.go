@@ -86,7 +86,7 @@ func ProvisionTinyTeX(ctx context.Context, runner proc.Runner, cfg ProvisionConf
 		return err
 	}
 
-	luaotfloadPath, err := resolveToolBinary(cfg.BinDir, "luaotfload-tool", "luaotfload-tool.exe")
+	luaotfloadPath, err := resolveToolBinary(cfg.BinDir, "luaotfload-tool", "luaotfload-tool.exe", "luaotfload-tool.bat")
 	if err != nil {
 		return err
 	}

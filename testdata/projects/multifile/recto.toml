@@ -1,0 +1,16 @@
+schema = 1
+
+[project]
+entry = "main.tex"
+output_dir = "."
+
+[build]
+synctex = true
+shell_escape = false
+keep_logs = false
+strict = false
+max_passes = 6
+
+[toolchain]
+mode = "managed"
+tinytex_version = "v2026.12"
