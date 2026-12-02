@@ -1,0 +1,24 @@
+\documentclass[12pt,oneside]{book}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage[backend=biber,style=authoryear]{biblatex}
+\usepackage{hyperref}
+
+\addbibresource{references.bib}
+
+\title{Thesis Title}
+\author{Author Name}
+\date{\today}
+
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents
+
+\mainmatter
+\chapter{Introduction}
+Typeset cleanly with LuaLaTeX and \texttt{recto} \cite{knuth1984texbook}.
+
+\backmatter
+\printbibliography
+\end{document}

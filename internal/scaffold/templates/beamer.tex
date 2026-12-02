@@ -1,0 +1,25 @@
+\documentclass{beamer}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage[backend=biber,style=authoryear]{biblatex}
+\usepackage{hyperref}
+
+\addbibresource{references.bib}
+
+\title{Presentation Title}
+\author{Author Name}
+\date{\today}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{Introduction}
+  \begin{itemize}
+    \item Modern LuaLaTeX slides powered by \texttt{recto} \cite{knuth1984texbook}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{References}
+  \printbibliography
+\end{frame}
+\end{document}

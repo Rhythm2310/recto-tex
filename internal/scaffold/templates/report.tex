@@ -1,0 +1,21 @@
+\documentclass[11pt]{report}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage[backend=biber,style=numeric]{biblatex}
+\usepackage{hyperref}
+
+\addbibresource{references.bib}
+
+\title{Technical Report}
+\author{Author Name}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\chapter{Overview}
+Typeset cleanly with LuaLaTeX and \texttt{recto} \cite{knuth1984texbook}.
+
+\printbibliography
+\end{document}

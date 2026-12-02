@@ -66,18 +66,34 @@ func newBuildCommand(ctx context.Context, app *cliApp) *cobra.Command {
 	return cmd
 }
 
+type preparedBuild struct {
+	entryTex string
+	paths    config.Paths
+	tc       bootstrap.Toolchain
+	resPtr   *resolver.Resolver
+}
+
 func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []string, opts buildOptions) error {
+	prep, err := validateAndPrepareBuild(ctx, cmd, app, args, &opts)
+	if err != nil {
+		return err
+	}
+	_, err = runPreparedBuild(ctx, cmd, app, prep, opts)
+	return err
+}
+
+func validateAndPrepareBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []string, opts *buildOptions) (preparedBuild, error) {
 	cfg := app.project.Config
-	mergeBuildConfig(cmd, cfg.Build, &opts)
+	mergeBuildConfig(cmd, cfg.Build, opts)
 
 	if opts.MaxPasses < manifest.MinPasses || opts.MaxPasses > manifest.MaxPasses {
-		return fmt.Errorf("%w: --max-passes=%d must be between %d and %d",
+		return preparedBuild{}, fmt.Errorf("%w: --max-passes=%d must be between %d and %d",
 			manifest.ErrCLI, opts.MaxPasses, manifest.MinPasses, manifest.MaxPasses)
 	}
 
 	workDir, err := os.Getwd()
 	if err != nil {
-		return fmt.Errorf("build: get working directory: %w", err)
+		return preparedBuild{}, fmt.Errorf("build: get working directory: %w", err)
 	}
 	explicitArg := ""
 	if len(args) > 0 {
@@ -85,13 +101,13 @@ func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []strin
 	}
 	entryTex, err := config.ResolveEntry(app.project.Root, workDir, explicitArg, cfg)
 	if err != nil {
-		return err
+		return preparedBuild{}, err
 	}
 
 	home, _ := os.UserHomeDir()
 	paths, err := config.ResolvePaths(runtime.GOOS, app.getenv, home)
 	if err != nil {
-		return manifest.WrapCode(manifest.ErrBootstrap, "resolve Recto data paths", err)
+		return preparedBuild{}, manifest.WrapCode(manifest.ErrBootstrap, "resolve Recto data paths", err)
 	}
 
 	tc, err := bootstrap.EnsureToolchain(ctx, bootstrap.EnsureOptions{
@@ -112,9 +128,9 @@ func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []strin
 				Success:     false,
 				Diagnostics: []texlog.Diagnostic{diagnostics.FromError(err)},
 			})
-			return &renderedError{err: err}
+			return preparedBuild{}, &renderedError{err: err}
 		}
-		return err
+		return preparedBuild{}, err
 	}
 
 	resPtr := resolver.New(resolver.Options{
@@ -130,6 +146,16 @@ func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []strin
 		Getenv:         app.getenv,
 	})
 
+	return preparedBuild{
+		entryTex: entryTex,
+		paths:    paths,
+		tc:       tc,
+		resPtr:   resPtr,
+	}, nil
+}
+
+func runPreparedBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, prep preparedBuild, opts buildOptions) (engine.BuildResult, error) {
+	cfg := app.project.Config
 	var sp *ui.Spinner
 	if !opts.JSON && !app.opts.Quiet {
 		sp = ui.NewSpinner(app.theme, "preparing workspace")
@@ -138,13 +164,13 @@ func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []strin
 
 	res, buildErr := engine.Build(ctx, engine.BuildOptions{
 		ProjectRoot:      app.project.Root,
-		EntryTex:         entryTex,
+		EntryTex:         prep.entryTex,
 		OutputDir:        cfg.Project.OutputDir,
 		Output:           opts.Output,
 		Jobname:          cfg.Project.Jobname,
-		Toolchain:        tc,
+		Toolchain:        prep.tc,
 		Runner:           app.runner,
-		Resolver:         resPtr,
+		Resolver:         prep.resPtr,
 		SyncTeX:          opts.SyncTeX,
 		KeepLogs:         opts.KeepLogs,
 		ShellEscape:      opts.ShellEscape,
@@ -155,7 +181,7 @@ func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []strin
 		Frozen:           opts.Frozen,
 		MaxPasses:        opts.MaxPasses,
 		FontDirs:         cfg.Fonts.Dirs,
-		FallbackCacheDir: paths.CacheDir,
+		FallbackCacheDir: prep.paths.CacheDir,
 		VerboseWriter:    cmd.ErrOrStderr(),
 		Getenv:           app.getenv,
 		OnStatus: func(msg string) {
@@ -179,24 +205,24 @@ func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []strin
 			Diagnostics:       flattenFiltered(res.Filtered),
 		}
 		if jsonErr := diagnostics.RenderJSON(cmd.OutOrStdout(), report); jsonErr != nil {
-			return jsonErr
+			return res, jsonErr
 		}
 		if buildErr != nil {
-			return &renderedError{err: buildErr}
+			return res, &renderedError{err: buildErr}
 		}
-		return nil
+		return res, nil
 	}
 
 	if buildErr != nil {
 		if ctx.Err() != nil {
-			return buildErr
+			return res, buildErr
 		}
 		filtered := res.Filtered
 		if len(filtered.Errors) == 0 && !filtered.StrictFailed {
 			filtered.Errors = append(filtered.Errors, diagnostics.FromError(buildErr))
 		}
 		diagnostics.Render(cmd.ErrOrStderr(), app.theme, app.project.Root, filtered)
-		return &renderedError{err: buildErr}
+		return res, &renderedError{err: buildErr}
 	}
 
 	if !app.opts.Quiet {
@@ -204,7 +230,7 @@ func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []strin
 			diagnostics.Render(cmd.ErrOrStderr(), app.theme, app.project.Root, res.Filtered)
 		}
 		if len(res.InstalledPackages) > 0 {
-			_, _ = fmt.Fprintln(cmd.OutOrStdout(), app.theme.FormatInstallNotice(res.InstalledPackages, resPtr.FontUpdated()))
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), app.theme.FormatInstallNotice(res.InstalledPackages, prep.resPtr.FontUpdated()))
 		}
 		_, _ = fmt.Fprintln(cmd.OutOrStdout(), app.theme.FormatBuildSuccess(
 			filepath.Base(res.Artifacts.PDFPath),
@@ -213,7 +239,7 @@ func runBuild(ctx context.Context, cmd *cobra.Command, app *cliApp, args []strin
 			res.Duration,
 		))
 	}
-	return nil
+	return res, nil
 }
 
 func mergeBuildConfig(cmd *cobra.Command, b manifest.BuildSection, opts *buildOptions) {

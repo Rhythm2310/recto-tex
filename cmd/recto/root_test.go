@@ -64,21 +64,11 @@ func TestExecuteExitCodesAndStubs(t *testing.T) {
 		t.Fatalf("canceled context exit code = %d, want %d", code, manifest.ExitCodeInterrupted)
 	}
 
-	// Subcommand stub notice -> clean non-panic unimplemented error
-	for _, args := range [][]string{
-		{"watch"},
-		{"init"},
-		{"doctor"},
-		{"clean"},
-	} {
-		stdout.Reset()
-		stderr.Reset()
-		code = Execute(context.Background(), args, func(string) string { return "" }, strings.NewReader(""), &stdout, &stderr)
-		if code != manifest.ExitCodeUsage {
-			t.Fatalf("stub %v exit code = %d, want %d", args, code, manifest.ExitCodeUsage)
-		}
-		if !strings.Contains(strings.ToLower(stderr.String()), "not yet implemented") {
-			t.Fatalf("expected clean unimplemented notice for %v, got %q", args, stderr.String())
-		}
+	// Unknown subcommand -> exit 2 (usage error)
+	stdout.Reset()
+	stderr.Reset()
+	code = Execute(context.Background(), []string{"unknown-subcommand"}, func(string) string { return "" }, strings.NewReader(""), &stdout, &stderr)
+	if code != manifest.ExitCodeUsage {
+		t.Fatalf("unknown subcommand exit code = %d, want %d", code, manifest.ExitCodeUsage)
 	}
 }

@@ -1,0 +1,13 @@
+# Recto build cache
+.recto/
+
+# Compiled PDFs (uncomment to exclude compiled PDFs from Git)
+# *.pdf
+
+# SyncTeX and logs
+*.synctex.gz
+*.log
+
+# OS clutter
+.DS_Store
+Thumbs.db

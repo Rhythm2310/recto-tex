@@ -1,0 +1,24 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage[backend=biber,style=numeric]{biblatex}
+\usepackage{hyperref}
+
+\addbibresource{references.bib}
+
+\title{Article Title}
+\author{Author Name}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A concise summary of your work.
+\end{abstract}
+
+\section{Introduction}
+Typeset cleanly with LuaLaTeX and \texttt{recto} \cite{knuth1984texbook}.
+
+\printbibliography
+\end{document}

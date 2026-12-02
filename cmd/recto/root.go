@@ -157,16 +157,12 @@ func newRootCommand(ctx context.Context, app *cliApp, stdout, stderr io.Writer) 
 
 	rootCmd.AddCommand(
 		newBuildCommand(ctx, app),
-		newWatchCommand(app),
+		newWatchCommand(ctx, app),
 		newInitCommand(app),
-		newDoctorCommand(app),
-		newCleanCommand(app),
+		newDoctorCommand(ctx, app),
+		newCleanCommand(ctx, app),
 		newPkgCommand(ctx, app),
 	)
 
 	return rootCmd
-}
-
-func unimplementedNotice(subcommand, epic string) error {
-	return manifest.WrapCode(manifest.ErrNotImplemented, fmt.Sprintf("`recto %s` is scheduled for %s", subcommand, epic), nil)
 }
